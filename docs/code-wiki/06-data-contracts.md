@@ -95,12 +95,16 @@ PSLR、ISLR、−3dB 宽度、峰值定位误差。理论宽度：
 | 相位 | φ 真值、φ̂_MEAF、φ̂_PGA |
 | 元信息 | 案例 ID、底图 B1/B2/B3、误差类型、φ RMS |
 
-### 3.6 自聚焦训练样本 `af_pair_*.mat`
+### 3.6 自聚焦网络样本（2026-12-02 起）
 
 | 项 | 形状 | 说明 |
 |---|---|---|
-| 散焦输入 | `256 × 256` complex | 网络输入来源 |
-| 参考图像 | `256 × 256` complex | 仅用于评估，不参与无监督损失 |
+| 散焦输入 | `256 × 256` complex | 键 `defocus`，网络输入来源 |
+| 参考图像 | `256 × 256` complex | 键 `reference`，仅用于评估，不参与无监督损失 |
+| 相位真值 | `256 × 1` double | 键 `phi` |
+| train / val | 96 对 | `samples/train/`、`val/af_sim_*.mat`；纯仿真 B1 同源，12 个独立 `scene_id` |
+| test | 24 对 | `samples/test/af_pair_*.mat`；唯一真实景，**只做定性评估，不参与训练** |
+| 索引 | CSV | `dataset_index.csv` 含 `scene_id`/`split`/`source`，与 `scene_split.json` 逐行核对 |
 
 ### 3.7 `real_focused_report.json`（实测）
 
@@ -230,7 +234,7 @@ PSLR、ISLR、−3dB 宽度、峰值定位误差。理论宽度：
 - [ ] 输入来自 `data/processed/` 的已落盘产物，不直接读 SAFE；
 - [ ] 复数类型为 `complex64`（Python）或 `complex single`（MATLAB）；
 - [ ] 方位向 = 列方向（与 PAFnet / 自聚焦脚本一致）；
-- [ ] 训练样本记录了 `scene_id`，并按 `scene_split.json` 落集；
+- [x] 训练样本记录了 `scene_id`，并按 `scene_split.json` 落集（2026-12-02 已落地，`make_af_samples.py --check` 验证）；
 - [ ] 输出遵守 §7 的命名与目录规则；
 - [ ] 指标使用 §6 的统一口径；
 - [ ] 运行环境与 §04 的矩阵一致（尤其 PAFnet 用 3.11）。
