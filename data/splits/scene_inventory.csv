@@ -37,3 +37,17 @@ SIM_AF_0009,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,B1同源多点目标
 SIM_AF_0010,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,B1同源多点目标仿真场景0010；独立目标布局；自聚焦训练
 SIM_AF_0011,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,val,B1同源多点目标仿真场景0011；独立目标布局；自聚焦验证
 SIM_AF_0012,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,val,B1同源多点目标仿真场景0012；独立目标布局；自聚焦验证
+# 以下为 2026-12-02 追加的旁瓣抑制（SVNN）合成场景：带限点目标 1D 剖面，
+# 每个 scene 独立随机目标布局，同一 scene 的 8 条剖面固定同一集合；真实景仍固定为 test。
+SIM_SL_0001,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,带限点目标旁瓣场景0001；独立目标布局；SVNN训练
+SIM_SL_0002,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,带限点目标旁瓣场景0002；独立目标布局；SVNN训练
+SIM_SL_0003,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,带限点目标旁瓣场景0003；独立目标布局；SVNN训练
+SIM_SL_0004,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,带限点目标旁瓣场景0004；独立目标布局；SVNN训练
+SIM_SL_0005,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,带限点目标旁瓣场景0005；独立目标布局；SVNN训练
+SIM_SL_0006,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,带限点目标旁瓣场景0006；独立目标布局；SVNN训练
+SIM_SL_0007,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,带限点目标旁瓣场景0007；独立目标布局；SVNN训练
+SIM_SL_0008,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,带限点目标旁瓣场景0008；独立目标布局；SVNN训练
+SIM_SL_0009,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,带限点目标旁瓣场景0009；独立目标布局；SVNN训练
+SIM_SL_0010,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,带限点目标旁瓣场景0010；独立目标布局；SVNN训练
+SIM_SL_0011,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,val,带限点目标旁瓣场景0011；独立目标布局；SVNN验证
+SIM_SL_0012,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,val,带限点目标旁瓣场景0012；独立目标布局；SVNN验证

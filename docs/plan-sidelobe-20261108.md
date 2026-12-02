@@ -193,3 +193,28 @@ y(n)=g(n)+α(n)[g(n-L)+g(n+L)],  L=Q (过采样倍数)
 `License Manager Error -5201` 限制，故复现须走共享会话（或直接在 GUI 中运行
 `sva_selftest`）。此前同条件下的数值等效校验（点目标合成与 `sva_2d` 对 Python
 误差均为 0）与实跑结论一致。
+
+---
+
+## 八、SVNN 训练样本库（2026-12-02 补充）
+
+按 `docs/data-pipeline.md` 的 scene 级划分纪律，补齐第 4–7 周网络所需的
+`sample`/`gt` 对（**样本就绪，不代表已训练**）。
+
+| 项 | 结果 |
+|---|---|
+| 生成脚本 | `scripts/make_svnn_samples.py`（纯 NumPy/SciPy，不依赖 MATLAB） |
+| 样本物理 | L=512、支撑 64（Q=8）；`sample`=带 sinc 旁瓣幅度剖面，`gt`=同分辨率 FWHM=0.886Q 的无旁瓣稀疏真值（保留弱目标幅度） |
+| 场景 | `SIM_SL_0001..0012` 独立点目标布局；train 10 景 × 8 条=80 对，val 2 景 × 8 条=16 对；真实景仍唯一 test |
+| 官方契约 | 键 `sample`/`gt`，形状 `(512,1)` float32，目录 `third_party/SVNN/data/{train,val}/{sample,gt}/`，文件名 `0.mat…` 连续 |
+| 规范落盘 | `data/processed/sidelobe/svnn/{train,val}/{sample,gt}/`，索引 `dataset_index.csv`、报告 `generation_report.json` |
+| 验收 | `make_svnn_samples.py --check` PASS；旁瓣能量增益 54.9–68.0 dB；主瓣宽度比 0.989–1.105；官方 `BasicDataset` 读回 + SVNN 前向 `(4,1,512)→(4,1,512)` 正常；`verify_io_and_split.py --net split/svnn` 全通过 |
+
+**两处修正（过程中的真实错误，避免复现）**：
+1. W3 定义在**幅度**峰值的 1/√2：高斯对应 `2σ√(ln2)`，误用功率域 `2σ√(2ln2)`
+   会让 `gt` 主瓣比 `sample` 窄约 30%。
+2. 旁瓣能量掩膜必须排除**所有**目标邻域；只排除最强峰会把其它弱目标当旁瓣，
+   导致多点场景误判为「gt 不够干净」。
+
+下一步：用这批样本跑 SVNN 小 epoch 冒烟训练（CPU 环境），保存权重，再把网络输出
+接入 `analyze_image` 的同一口径，补齐「原输入 / SVA / 网络输出」三列对比。

@@ -96,6 +96,7 @@ SAR-Project/
 >   网络样本由 `scripts/make_af_samples.py` 生成，真实景仅 test），
 >   任务与验收记录见 [docs/plan-autofocus-20261107.md](docs/plan-autofocus-20261107.md)
 > - 旁瓣抑制 → `src/sidelobe/`（经典 SVA 空变加权 + 固定窗同尺度 Pareto 对照 + 指标/图/表/报告），
+>   SVNN 的 96 对 `sample`/`gt` 训练样本由 `scripts/make_svnn_samples.py` 生成（真实景仍仅 test），
 >   说明见 [src/sidelobe/README.md](src/sidelobe/README.md)，
 >   任务与验收记录见 [docs/plan-sidelobe-20261108.md](docs/plan-sidelobe-20261108.md)
 > - 2026-12-02 补齐：规划方案 §六.1 的 **MATLAB SVA 函数封装**（`src/sidelobe/sva_*.m`）

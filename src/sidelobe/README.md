@@ -232,13 +232,17 @@ m = analyze_image(pred, interp=16)          # 与 SVA / 固定窗完全相同的
 | MATLAB 函数封装 | `src/sidelobe/sva_{axis,1d,2d,oversampled,point_target,analyze_1d,selftest}.m` |
 | MATLAB Engine 连接脚本 | `src/sidelobe/run_sva_engine.py` |
 | 跨实现核对结果（实跑后生成） | `results/metrics/sidelobe_matlab_crosscheck.json` |
+| SVNN 训练样本（96 对：train 80 / val 16） | `data/processed/sidelobe/svnn/{train,val}/{sample,gt}/0.mat…` |
+| SVNN 样本索引 / 生成报告 | `data/processed/sidelobe/svnn/dataset_index.csv` / `generation_report.json` |
+| SVNN 样本生成脚本 | `scripts/make_svnn_samples.py` |
 | 任务与验收记录 | `docs/plan-sidelobe-20261108.md` |
 
 ---
 
 ## 9. 已知局限与下一步
 
-1. **深度网络未纳入**：SVNN 属第 4–7 周；本版只交付传统基线与同尺度对照接口。
+1. **深度网络训练未跑**：SVNN 属第 4–7 周；本版交付传统基线、同尺度对照接口，
+   以及 2026-12-02 补齐的 sample/gt 样本库（§10），训练与权重留待第 4–7 周。
 2. **真实 SLC 收益有限**：Sentinel-1 IPF 已做方位加权且过采样有限，SVA 主要带来整体
    幅度下降（实测 mean |I| 32.7→30.4），无真值只能定性；第 5–7 周需补独立场景适配与失败案例。
 3. **MATLAB 批次启动受限（不影响调用）**：规划方案 §六.1 的函数封装已交付并在共享
@@ -249,3 +253,65 @@ m = analyze_image(pred, interp=16)          # 与 SVA / 固定窗完全相同的
    SVNN（MEC 监督）或 CNN+RSVA（幅度补偿）路线解决。
 5. **固定窗未做相干增益补偿**：表中峰值保持为原始二维相干增益；实际工程会归一化，
    但 PSLR/ISLR/W3 均为比值，不受影响。
+
+---
+
+## 10. SVNN 的 sample/gt 样本库（2026-12-02 补齐）
+
+**生成脚本**：`scripts/make_svnn_samples.py`（纯 NumPy/SciPy，无需 MATLAB；在本仓库根执行）。
+
+### 10.1 官方数据契约（不可改）
+
+| 项 | 要求 | 来源 |
+|---|---|---|
+| 键名 | `sample`（带旁瓣 1D 幅度剖面）/ `gt`（干净剖面） | `third_party/SVNN/dataset.py` |
+| 形状/类型 | `(512, 1)` float32 —— `permute(1,0)` 后才是 Conv1d 要的 `(1,512)` | `dataset.py` + `svnn.py` |
+| 目录 | 相对 SVNN 进程 cwd：`data/train/{sample,gt}/`、`data/val/{sample,gt}/` | `dataset.py` 硬编码 |
+| 文件名 | `0.mat … N-1.mat` **连续**（`len(os.listdir)` 生成索引） | `dataset.py` |
+| 值域 | 峰值归一到 1（网络输出经 `F.normalize(inf)` 也是峰值 1） | `svnn.py` |
+
+### 10.2 样本物理
+
+- 与 V0.1 同一带限模型：FFT 长 512、矩形频谱支撑 64 → **Q=8 倍过采样**，
+  `sample` 来自 `|sinc(n/Q)|` 主瓣 + 自然 −13.26 dB 旁瓣（含低电平复噪声）。
+- `gt` 是**同一硬件分辨率**下的稀疏真值：每个散射点用幅度 FWHM `0.886·Q` 的高斯主瓣表示，
+  无 sinc 旁瓣；幅度取真实散射强度，因此落在强目标旁瓣里的弱目标被保留 —— 直接针对
+  经典 SVA 低估弱目标约 30% 的缺陷。
+- 三类场景轮换：孤立强点 / 强弱邻近（弱目标 −12…−30 dB）/ 多点稀疏（3–6 点），
+  每 scene 8 条剖面，方向标记 range/azimuth（物理同构）。
+
+### 10.3 划分与防泄漏
+
+`SIM_SL_0001…0010` → train（80 对），`SIM_SL_0011…0012` → val（16 对），
+已登记进 `scene_inventory.csv` 并由 `make_scene_split.py` 固化到 `scene_split.json`。
+同一 scene 的 8 条剖面固定同集合；唯一真实景 `S1A_20250303T140022_072E7E` 仍是唯一
+test，不生成本样本库的 train/val 对，只保留作定性评估。`dataset_index.csv` 每行带
+`scene_id`/`split`，`--check` 逐行核对划分文件。
+
+### 10.4 落盘与复现
+
+- 规范目录：`data/processed/sidelobe/svnn/{train,val}/{sample,gt}/0.mat…`（仓库 `.gitignore`
+  忽略 `data/processed/**`，属可复现运行产物，不上传）；
+- 部署目录：`third_party/SVNN/data/{train,val}/{sample,gt}/`（同样被忽略），脚本自动复制，
+  使官方 `train.py` 在 `third_party/SVNN` 下直接可用。
+
+```bash
+.venv/Scripts/python.exe scripts/make_scene_split.py        # 场景划分（已登记，通常无需重跑）
+.venv/Scripts/python.exe scripts/make_svnn_samples.py       # 生成 96 对 + 部署
+.venv/Scripts/python.exe scripts/make_svnn_samples.py --check
+cd third_party/SVNN && ../../.venv/Scripts/python.exe train.py -e 2 -b 4 -c workdir/ -fl 5
+```
+
+> Windows 上 `train.py` 的 DataLoader 默认 `num_workers=8`，若多进程加载卡住，
+> 把 `dataset.py`/`train.py` 里的 `num_workers` 临时调到 0–2；这不改变样本格式。
+
+### 10.5 验收（实跑）
+
+- `--check` **PASS**：编号连续、键/形状/类型正确、`gt` 旁瓣能量比 `sample` 低
+  **54.9–68.0 dB**、主瓣宽度比 0.989–1.105、train/val 场景零重叠。
+- 官方 `BasicDataset` 读回：train 80 / val 16，`__getitem__` 给出 `(1,512)`；
+  `svnn(filter_length=5)` 前向 `(4,1,512) → (4,1,512)` 全有限。
+- `verify_io_and_split.py --net split` / `--net svnn`：**全部通过**。
+
+> 注意：`verify_io_and_split.py --net svnn` 里的演示张量是 `(512,)` 1D，只为验证网络保长；
+> 真正落盘的训练样本必须是 `(512,1)`，否则 `BasicDataset.permute(1,0)` 会失败。

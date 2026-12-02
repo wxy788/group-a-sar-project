@@ -98,8 +98,10 @@ envs/pafnet/Scripts/python.exe  scripts/verify_io_and_split.py --net pafnet # PA
 ### 4.1 造训练样本
 1. **自聚焦 ✅ 已完成（2026-12-02）**：`scripts/make_af_samples.py` 以 B1 同源带限 PSF
    生成 12 个独立仿真场景 → 96 对 256×256 散焦-参考样本（train 80 / val 16）。
-2. **旁瓣抑制 ⏳ 待做**：抽强/弱目标 1D 剖面，合成 `sample`(高旁瓣)/`gt`(干净) 对
-   (`src/sidelobe/`)，同样按 `scene_id` 落集。
+2. **旁瓣抑制 ✅ 已完成（2026-12-02）**：`scripts/make_svnn_samples.py` 以带限点目标
+   1D 剖面生成 12 个独立仿真场景 → **96 对** 512 长 `sample`(sinc 高旁瓣)/`gt`
+   (同主瓣宽、保留弱目标的无旁瓣真值)，train 80 / val 16，按 `scene_id` 落集；
+   文件名 `0.mat…` 连续编号，已部署到 SVNN 官方 `data/{train,val}/{sample,gt}/`。
 
 ### 4.2 样本 → 集合映射（✅ 已落地；原「待样本就绪后批量标注」已完成）
 - 权威划分：`data/splits/scene_split.json`（由 `scene_inventory.csv` 经
