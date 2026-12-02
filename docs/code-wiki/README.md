@@ -22,7 +22,7 @@
 |---|---|---|---|
 | 成像与数据 | MATLAB + Python 3.12 | 第 1–3 周已交付，可运行 | `src/imaging/` |
 | 深度自聚焦 | MATLAB 基线 + Python/PyTorch(PAFnet) | 传统基线已交付；网络侧待接入 | `src/autofocus/`、`third_party/AutofocusSAR/` |
-| 深度旁瓣抑制 | Python/NumPy 传统基线 + Python/PyTorch(SVNN) | V0.1 经典 SVA + 同尺度固定窗对照已交付；网络侧待接入 | `src/sidelobe/`、`third_party/SVNN/` |
+| 深度旁瓣抑制 | Python/NumPy + **MATLAB 函数** 传统基线 + Python/PyTorch(SVNN) | V0.1 经典 SVA + 同尺度固定窗对照已交付，规划方案 §六.1 的 MATLAB 封装已补齐；网络侧待接入 | `src/sidelobe/`、`third_party/SVNN/` |
 | 图形界面 | Streamlit + MATLAB Engine | 目录占位，计划第 8 周 | `src/gui/` |
 | 数据管线 | Python 标准库 | 第 2 周已交付 | `scripts/` |
 
@@ -63,7 +63,9 @@ D:\study\SAR\                     ← 仓库根（Git: main）
 │   ├── imaging/                  read_level0.m / read_slc.py / week3_imaging.m
 │   │   └── sentinel_l0_toolkit/  助教工具包（MATLAB + Python 解码器）
 │   ├── autofocus/                week3_autofocus.m + run_autofocus_engine.py
-│   ├── sidelobe/                 sva.py / windows.py / metrics.py / simulate.py / run_v01.py（V0.1）
+│   ├── sidelobe/                 Python: sva.py / windows.py / metrics.py / simulate.py / run_v01.py
+│   │                             MATLAB: sva_1d.m / sva_2d.m / sva_oversampled.m / sva_selftest.m
+│   │                             Engine: run_sva_engine.py（V0.1 双实现）
 │   └── gui/                      （占位 .gitkeep）
 ├── scripts/                      make_scene_split / verify_io_and_split / download_s1_data
 ├── third_party/                  AutofocusSAR(PAFnet)、SVNN（官方仓库克隆，不入库）

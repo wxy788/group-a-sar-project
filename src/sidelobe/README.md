@@ -3,28 +3,45 @@
 > 对应规划方案 `哨兵SAR图像干扰处理项目规划方案_缩减版.docx` §四（阶段三）、§五 第 3 周、
 > §七.2（指标口径）。本版为**传统算法基线**，供第 4–7 周的 SVNN 网络在同一尺度下对照。
 > 版本：`0.1.0`（`src/sidelobe/__init__.py`）。
+>
+> **双实现（2026-12-02 补齐）**：Python/NumPy 负责一键实验与同尺度对照链；
+> MATLAB 函数集 `sva_1d/2d/oversampled.m` 落实规划方案 §六.1「SVA 封装为
+> MATLAB 函数」，供第 8 周 Streamlit 经 MATLAB Engine 调用。两边算法逐行等价，
+> 核对方法见 §2.3，验收补记见 `docs/plan-sidelobe-20261108.md` §七。
 
 ---
 
-## 1. 目录
+## 1. 目录（目录约定：Python 实验链 + MATLAB 函数接口同驻 `src/sidelobe/`）
 
 ```
 src/sidelobe/
-├── __init__.py       # 公共 API 与版本号
-├── sva.py            # 经典 SVA（复数空变加权），1D/2D/自动过采样入口
-├── windows.py        # 固定窗族（rect/Hamming/Hann/Blackman）+ 频谱加窗 + 强度/带宽校准
-├── metrics.py        # PSLR/ISLR/-3 dB 主瓣宽度/峰值；16× sinc 插值；剖面提取
-├── simulate.py       # 点目标复数频谱合成、三场景、MAT/npy 读写辅助
-├── run_v01.py        # 一键复现：实验 → 图 → 对照表 → 验收 → 报告
-└── README.md         # 本文件
+├── __init__.py           # Python 公共 API 与版本号
+├── sva.py                # 经典 SVA（复数空变加权），1D/2D/自动过采样入口
+├── windows.py            # 固定窗族 + 频谱加窗 + 强度/带宽校准
+├── metrics.py            # PSLR/ISLR/-3 dB 主瓣宽度/峰值；16× sinc 插值；剖面提取
+├── simulate.py           # 点目标复数频谱合成、三场景、MAT/npy 读写辅助
+├── run_v01.py            # 一键复现：实验 → 图 → 对照表 → 验收 → 报告
+├── sva_axis.m            # 【MATLAB】公共内核：沿第 1 维做三点空变加权
+├── sva_1d.m              # 【MATLAB】一维 SVA 函数（name-value 参数）
+├── sva_2d.m              # 【MATLAB】二维 SVA 函数，第 8 周 Engine 调用入口
+├── sva_oversampled.m     # 【MATLAB】未过采样图像的补零插值 SVA 入口
+├── sva_point_target.m    # 【MATLAB】点目标合成（与 simulate.py 等价）
+├── sva_analyze_1d.m      # 【MATLAB】离散剖面指标（口径同 week3_imaging.m）
+├── sva_selftest.m        # 【MATLAB】5 项自检 + 与 Python 复数结果逐点核对
+├── run_sva_engine.py     # 连接共享 GUI MATLAB 会话运行 sva_selftest
+└── README.md             # 本文件
 tests/test_sidelobe_v01.py   # 21 项独立测试（unittest，无额外依赖）
 ```
 
-依赖：`numpy`、`scipy`、`matplotlib`（均为根 `requirements.txt` 已有项）。**不需要 PyTorch**。
+- Python 依赖：`numpy`、`scipy`、`matplotlib`（根 `requirements.txt` 已有）。**不需要 PyTorch**。
+- MATLAB 依赖：**仅基础 MATLAB，无工具箱**（`fft2/ifft2/inputParser/jsonencode` 等内置函数）；
+  `run_sva_engine.py` 另需 MATLAB Engine for Python（本机在解码 venv 中已装）。
 
 ---
 
 ## 2. 运行
+
+### 2.1 Python（一键实验链，默认）
 
 在仓库根执行（Python 3.10+，依赖见根 `requirements.txt`）。把 `python` 换成任一
 已装 numpy/scipy/matplotlib 的解释器即可，例如本机解码 venv 的 `python.exe`：
@@ -50,6 +67,47 @@ m = analyze_image(out)          # {'range': {...}, 'azimuth': {...}, 'center': (
 
 **真实 SLC（未过采样）** 用 `sva_oversampled(img, oversample=4, decimate=False)`；
 `decimate=False` 保留插值后的网格，避免降采样抗混叠削弱空变滤波效果。
+
+### 2.2 MATLAB（规划方案 §六.1 的函数封装）
+
+`src/sidelobe/*.m` 与 Python `sva.py` 逐行等价：坐标约定相同（rows=距离向、
+cols=方位向），默认值相同（`wmax=0.5`、`mode='complex'`、`boundary='edge'`、
+`nullGuard=0.05`），方位向用**非共轭转置** `.'`。仅需基础 MATLAB，无工具箱。
+
+| 函数 | 对应 Python | 用途 |
+|---|---|---|
+| `[y, a] = sva_1d(g, 'tapStep', Q)` | `sva_1d(..., return_alpha=True)` | 一维复数剖面 |
+| `[y, ar, aa] = sva_2d(img, 'tapStep', Q)` | `sva_2d(..., return_alpha=True)` | 二维可分离；**第 8 周 Engine 主入口** |
+| `sva_oversampled(img, 'oversample', 4, 'decimate', false)` | `sva_oversampled(..., decimate=False)` | 未过采样真实 SLC |
+| `sva_point_target(N, Q)` | `make_spectrum` + `image_from_spectrum` | 自造点目标 |
+| `sva_analyze_1d(prof)` | `week3_imaging.m::analyze_1d` | 离散剖面 PSLR/ISLR/W3 |
+| `sva_selftest` | `tests/test_sidelobe_v01.py` | 5 项自检 + 跨实现核对 |
+
+```matlab
+addpath('src/sidelobe')
+img = sva_point_target(256, 4);                    % 4× 过采样复数点目标
+[out, aRange, aAz] = sva_2d(img, 'tapStep', 4);
+out2 = sva_2d(img, 'tapStep', 4, 'mode', 'split', 'nullGuard', 0);  % SVNN 官方口径
+```
+
+> **本机许可限制**：命令行 `matlab -batch` 报 `License Manager Error -5201`，
+> MATLAB 侧沿用项目既有的「共享 GUI 会话」方案：在已打开的 GUI MATLAB 执行
+> `matlab.engine.shareEngine`，再运行 `python src/sidelobe/run_sva_engine.py`；
+> 或直接在 GUI MATLAB 里 `cd('.../src/sidelobe'); sva_selftest`。
+
+### 2.3 跨实现核对（MATLAB ↔ Python）
+
+`sva_selftest.m` 的第 4 项读取 Python `run_v01.py` 产出的
+`data/processed/sidelobe/v01_single.mat`（键 `input`/`sva`/`hann`，complex64），
+对同一 `input` 跑 `sva_2d(input,'tapStep',4)` 并与 `sva` 逐点比对，判据
+`max|Δ| < 1e-6`；结果写入 `results/metrics/sidelobe_matlab_crosscheck.json`。
+全新 clone 若无该 `.mat`，第 4 项自动跳过，其余 4 项仍可独立运行。
+
+本机 MATLAB 无法批次启动，因此仓库交付时先用**逐行镜像 `.m` 逻辑的数值等效
+校验**确认翻译正确：点目标合成与 `simulate.py` 误差 `0`、`sva_2d` 与 `sva.py`
+误差 `0`、跨实现复数比对误差 `1.63e-10`（仅 complex64 量化），5 项阈值全通过。
+**这不等同于 MATLAB 实跑**；实跑结果待共享会话可用后补录，见
+`docs/plan-sidelobe-20261108.md` §七。
 
 ---
 
@@ -169,6 +227,9 @@ m = analyze_image(pred, interp=16)          # 与 SVA / 固定窗完全相同的
 | 等主瓣宽度校准表 | `results/metrics/sidelobe_v01_equal_width.csv` |
 | 参数 / 处理链 / 验收 | `results/metrics/sidelobe_v01_report.json` |
 | 复数结果（MATLAB 可 load） | `data/processed/sidelobe/v01_single.mat`、`v01_strong_weak.mat` |
+| MATLAB 函数封装 | `src/sidelobe/sva_{axis,1d,2d,oversampled,point_target,analyze_1d,selftest}.m` |
+| MATLAB Engine 连接脚本 | `src/sidelobe/run_sva_engine.py` |
+| 跨实现核对结果（实跑后生成） | `results/metrics/sidelobe_matlab_crosscheck.json` |
 | 任务与验收记录 | `docs/plan-sidelobe-20261108.md` |
 
 ---
@@ -178,8 +239,9 @@ m = analyze_image(pred, interp=16)          # 与 SVA / 固定窗完全相同的
 1. **深度网络未纳入**：SVNN 属第 4–7 周；本版只交付传统基线与同尺度对照接口。
 2. **真实 SLC 收益有限**：Sentinel-1 IPF 已做方位加权且过采样有限，SVA 主要带来整体
    幅度下降（实测 mean |I| 32.7→30.4），无真值只能定性；第 5–7 周需补独立场景适配与失败案例。
-3. **规划方案 §六.1 要求 MATLAB 函数封装**：本版按 `src/sidelobe` 目录约定先交付
-   Python/NumPy 实现（与 SVNN 同语言便于对照）；第 8 周 Streamlit 集成时再补 MATLAB 薄封装。
+3. **MATLAB 实跑尚未补录**：规划方案 §六.1 的函数封装已交付（`sva_1d/2d/oversampled.m`），
+   但本机 `matlab -batch` 受 `License -5201` 限制，只能用数值等效校验 + 待共享 GUI 会话
+   实跑（见 §2.3）；第 8 周 Streamlit 集成时直接调用 `sva_2d` 即可，不再需要另写薄封装。
 4. **邻近弱目标幅度偏低约 30%**：经典 SVA/最小幅度约束类方法的共性问题，交由
    SVNN（MEC 监督）或 CNN+RSVA（幅度补偿）路线解决。
 5. **固定窗未做相干增益补偿**：表中峰值保持为原始二维相干增益；实际工程会归一化，

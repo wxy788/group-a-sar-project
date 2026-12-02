@@ -209,7 +209,7 @@ cd third_party\AutofocusSAR\PAFnet
 
 ---
 
-## 9.0 旁瓣抑制 V0.1 · 经典 SVA 与传统方法同尺度对照（Python，已交付）
+## 9.0 旁瓣抑制 V0.1 · 经典 SVA 与传统方法同尺度对照（Python + MATLAB，已交付）
 
 ```bash
 # 一键复现（任一符合根 requirements.txt 的 Python 3.10+ 均可）
@@ -226,6 +226,27 @@ python -m unittest discover -s tests -p "test_sidelobe_v01.py" -v
 提交（见根 `.gitignore` 的例外白名单），可用上述命令随时再生。
 权威说明见 `src/sidelobe/README.md`，验收记录见 `docs/plan-sidelobe-20261108.md`。
 
+### 9.0.2 MATLAB 函数与实跑核对（规划方案 §六.1）
+
+命令行 `matlab -batch` 在本机报 `License Manager Error -5201`，必须走共享 GUI 会话：
+
+```matlab
+% 方式 A：直接在已打开的 GUI MATLAB 命令窗口
+cd('D:/study/SAR/src/sidelobe')
+sva_selftest                              % 5 项自检 + 与 Python 复数结果逐点比对
+[out, aRange, aAz] = sva_2d(img, 'tapStep', 4);
+```
+
+```bash
+# 方式 B：GUI MATLAB 先执行一次 matlab.engine.shareEngine，再由 Python 连接
+python src/sidelobe/run_sva_engine.py
+```
+
+`sva_selftest` 输出 `results/metrics/sidelobe_matlab_crosscheck.json`；第 4 项核对
+依赖 `data/processed/sidelobe/v01_single.mat`（先跑 `run_v01.py` 生成），缺失时自动跳过。
+`run_sva_engine.py` 与 `run_autofocus_engine.py` 同一套调用约定，但**不调用
+`eng.quit()`**，避免误关用户 GUI。实跑结果按 `docs/plan-sidelobe-20261108.md` §七 回录。
+
 故障排查补充：
 
 | 现象 | 可能原因 | 处理 |
@@ -233,6 +254,8 @@ python -m unittest discover -s tests -p "test_sidelobe_v01.py" -v
 | SVA 旁瓣几乎没压下去 | `tap_step` 与过采样倍数 Q 不匹配 | 传 `tap_step=Q`；真实 SLC 用 `sva_oversampled(img, Q, decimate=False)` |
 | 降采样回原网格后抑制变弱 | 抗混叠低通滤掉了空变滤波带外分量 | 保留 `decimate=False` 的过采样结果做定性适配 |
 | 主瓣峰值 α=0.5（α 图中心亮点） | 抽头落在 sinc 第一零点、分母近零 | 保持默认 `null_guard=0.05`；`null_guard=0` 可复现 SVNN 官方行为 |
+| 命令行 `matlab -batch` 报 -5201 | 本机许可模式限制，无法批次启动 | 用已打开的 GUI MATLAB 直接跑 `sva_selftest`，或 `shareEngine` 后走 `run_sva_engine.py` |
+| MATLAB 版结果与 Python 对不上 | 方位向误用共轭转置 `'`、或 `tapStep` ≠ Q | 用 `.'`；传 `'tapStep', Q`；用 `sva_selftest` 第 4 项逐点核对 |
 
 ---
 

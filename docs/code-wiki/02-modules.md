@@ -124,7 +124,7 @@ make_training_samples() → 256×256 散焦-参考对
 
 ---
 
-## 5. sidelobe · 旁瓣抑制（V0.1 已交付传统基线）
+## 5. sidelobe · 旁瓣抑制（V0.1 已交付传统基线；Python + MATLAB 双实现）
 
 **权威说明**：`src/sidelobe/README.md`；任务与验收：`docs/plan-sidelobe-20261108.md`。
 
@@ -135,6 +135,11 @@ make_training_samples() → 256×256 散焦-参考对
 | `metrics.py` | 16× sinc 插值、PSLR/ISLR/−3 dB 宽度/峰值幅度，口径同 `week3_imaging.m::analyze_1d` |
 | `simulate.py` | 频域点目标合成、三场景、MAT/NPY 读取 |
 | `run_v01.py` | 一键复现：图表、对照表、12 项验收、参数与处理链 JSON |
+| `sva_axis.m` | 【MATLAB】公共内核：沿第 1 维三点空变加权、复数最小二乘 / split 两模式、分母守卫 |
+| `sva_1d.m` / `sva_2d.m` | 【MATLAB】一维 / 二维 SVA 函数；`sva_2d(img,'tapStep',Q)` 是第 8 周 Engine 主入口 |
+| `sva_oversampled.m` | 【MATLAB】未过采样图像的 FFT 补零插值 + SVA + 可选抗混叠降采样 |
+| `sva_point_target.m` / `sva_analyze_1d.m` | 【MATLAB】点目标合成（等价 `simulate.py`）与离散剖面指标（口径同 `analyze_1d`） |
+| `sva_selftest.m` / `run_sva_engine.py` | 【MATLAB】5 项自检 + 跨实现复数核对；连接共享 GUI 会话运行并回读 JSON |
 
 - **实测（1024²、4× 过采样）**：SVA 把 PSLR −13.26 → −31.13 dB、ISLR −9.68 → −34.15 dB，
   −3 dB 主瓣宽度保持 3.63 px、峰值保持 1.00×；Hamming/Hann/Blackman 主瓣展宽 1.45/1.62/1.83×。
@@ -143,7 +148,13 @@ make_training_samples() → 256×256 散焦-参考对
 - **选型**：深度网络仍为 **SVNN**（备选 CNN+RSVA），参考实现在 `third_party/SVNN/`；
   V0.1 已备好「原输入 / SVA」两列，第 4–7 周补网络列。接入时沿用
   `analyze_image` 的同一复数评估口径，再做官方 `(B,1,L)` 数据加载与 512 分块推理。
-- **待办**：MATLAB 薄封装（第 8 周 Streamlit 集成）、真实 SLC 独立场景适配与失败案例。
+- **MATLAB 函数集（2026-12-02 补齐，规划方案 §六.1）**：`sva_axis.m`（内核）→
+  `sva_1d/2d/oversampled.m`（接口），默认值、坐标、α 定义与 Python 逐行等价；
+  方位向用非共轭转置 `.'`。本机 `matlab -batch` 受 `License -5201` 限制，已做数值
+  等效校验（点目标与 `sva_2d` 对 Python 误差均为 0、跨实现复数比对 1.63e−10），
+  **实跑结果待共享 GUI 会话可用后补录**，见 `docs/plan-sidelobe-20261108.md` §七。
+- **待办**：共享会话下补跑 `sva_selftest` 并回录实跑结果、第 8 周 Streamlit 经 Engine
+  调用 `sva_2d` 实现方法切换、真实 SLC 独立场景适配与失败案例。
 
 ---
 

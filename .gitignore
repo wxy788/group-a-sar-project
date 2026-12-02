@@ -48,6 +48,8 @@ results/metrics/*
 !results/metrics/sidelobe_v01_equal_width.csv
 !results/metrics/sidelobe_v01_comparison.md
 !results/metrics/sidelobe_v01_report.json
+# MATLAB 实跑核对结果（sva_selftest.m 生成后可随版本入库）
+!results/metrics/sidelobe_matlab_crosscheck.json
 *.log
 
 # ---- 编辑器/系统 ----

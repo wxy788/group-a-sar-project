@@ -6,6 +6,7 @@
 - 一键复现：`python src/sidelobe/run_v01.py`（仓库根执行，依赖见根 `requirements.txt`）
 - 独立测试：`python -m unittest discover -s tests -p "test_sidelobe_v01.py" -v`（21 项，全部 OK）
 - 模块说明：`src/sidelobe/README.md`
+- **2026-12-02 补记**：规划方案 §六.1 的 MATLAB 函数封装已补齐，见本文 §七
 
 ---
 
@@ -20,7 +21,7 @@
 | §四.3 步骤 3 | 「检查**全零输入、极弱信号与分块边界**，在独立 SM SLC 场景中验证适配效果」 | 4 类边界检查全部通过；真实 SM SLC 256² 复数块已做定性适配 |
 | §四.4 | 「点目标报告距离向、方位向 **PSLR、ISLR、−3 dB 主瓣宽度及峰值幅度**、相位误差；强弱双目标检查弱目标保留、幅度偏差和新增虚假峰」 | PSLR/ISLR/W3/峰值幅度 + 强弱双目标对比度、幅度偏差、虚假峰计数全部落 CSV/JSON；相位误差留待网络复数输出评估 |
 | §七.2 | 「点目标剖面**插值后**评估主瓣和旁瓣；固定主瓣边界和积分规则；无法识别有效主瓣时标记失败」 | 16× 带限 sinc 插值；第一零点定主瓣；`valid=False` 时记 NaN，不自造数 |
-| §六.1 / 七.1 | 「SVA 封装为 MATLAB 函数」「同尺度输入输出、剖面及指标」「传统／网络对比」 | 见「五、偏差说明」：本版先交付 Python 实现，MATLAB 薄封装留第 8 周 |
+| §六.1 / 七.1 | 「SVA 封装为 MATLAB 函数」「同尺度输入输出、剖面及指标」「传统／网络对比」 | Python 主实现 + MATLAB 函数集 `sva_1d/2d/oversampled.m`（2026-12-02 补齐，见 §七）；Engine 调用链 `run_sva_engine.py` |
 
 ---
 
@@ -118,10 +119,10 @@ y(n)=g(n)+α(n)[g(n-L)+g(n+L)],  L=Q (过采样倍数)
 
 ## 五、偏差与局限（如实记录）
 
-1. **语言/封装偏差**：规划方案 §二.2 / §六.1 要求「传统方法用 MATLAB、SVA 封装为
-   MATLAB 函数」。本版按 `src/sidelobe` 目录（README §3 定为 Python/PyTorch）与
-   「与 SVNN 同尺度对照」的实际需要，先交付 Python/NumPy 实现；MATLAB 薄封装留到
-   第 8 周 Streamlit 集成时补。复数结果已按约定存为 `.mat`，MATLAB 可直接 `load`。
+1. **语言/封装偏差（2026-12-02 已消除）**：规划方案 §二.2 / §六.1 要求「传统方法用
+   MATLAB、SVA 封装为 MATLAB 函数」。V0.1 当时按「与 SVNN 同尺度对照」的需要先交
+   Python/NumPy；现已补齐 `src/sidelobe/*.m` 函数集，与 Python 逐行等价（见 §七），
+   复数 `.mat` 也可直接 `load`。**剩余偏差仅为「本机未完成 MATLAB 实跑」**。
 2. **深度网络未纳入**：SVNN 属第 4–7 周；本版只交付传统基线与评估接口，
    「原输入 / SVA / 网络输出」三列对比暂缺第三列。
 3. **邻近弱目标幅度偏低约 30%**：经典 SVA（最小幅度约束类）在强弱邻近目标处会
@@ -142,5 +143,50 @@ y(n)=g(n)+α(n)[g(n-L)+g(n+L)],  L=Q (过采样倍数)
 2. 把 SVNN 复数输出接进 `analyze_image` 的同一口径，补齐「原输入 / SVA / 网络」三列，
    并按本版 Pareto 图加上网络点，验证是否突破固定窗权衡曲线。
 3. 补相位误差、弱目标幅度偏差（目标 <10%）、真实 SM SLC 独立场景适配与失败案例。
-4. 第 8 周把 `sva_2d` 封装为 MATLAB 函数并由 Streamlit 经 MATLAB Engine 调用，
-   实现「SVA / 深度旁瓣抑制」切换。
+4. 第 8 周由 Streamlit 经 MATLAB Engine 直接调用已封装的 `sva_2d.m`（调用链见
+   `run_sva_engine.py`），实现「SVA / 深度旁瓣抑制」切换；共享会话可用时补跑
+   `sva_selftest` 并回录跨实现核对结果。
+
+---
+
+## 七、2026-12-02 补记：MATLAB 函数封装与核对
+
+### 7.1 补齐内容（对应规划方案 §二.2 / §六.1）
+
+| 文件 | 对应 Python | 说明 |
+|---|---|---|
+| `sva_axis.m` | `_sva_axis` | 公共内核：沿第 1 维三点空变加权、复数最小二乘 / split 两模式、分母守卫 |
+| `sva_1d.m` | `sva_1d` | 一维函数，name-value 参数，第二输出为 α |
+| `sva_2d.m` | `sva_2d` | 二维可分离（距离向 → 方位向），第二/三输出为两遍 α；**Engine 主入口** |
+| `sva_oversampled.m` | `sva_oversampled` | FFT 补零插值 → SVA → 可选抗混叠降采样 |
+| `sva_point_target.m` | `make_spectrum` | 点目标合成，频率轴与 `np.fft.fftfreq(N)*N` 一致 |
+| `sva_analyze_1d.m` | `week3_imaging.m::analyze_1d` | 离散剖面 PSLR/ISLR/W3，用于快速自检 |
+| `sva_selftest.m` | `tests/test_sidelobe_v01.py` | 5 项自检，含与 Python 复数结果逐点核对 |
+| `run_sva_engine.py` | `run_autofocus_engine.py` 同款 | 连接共享 GUI MATLAB 会话运行自测并回读 JSON |
+
+一致性口径：坐标 rows=距离向 / cols=方位向；方位向用**非共轭转置**（`img.T` ↔ `.'`）；
+默认值 `wmax=0.5`、`mode='complex'`、`boundary='edge'`、`nullGuard=0.05`；
+内部统一 `double`，与 NumPy complex128 对齐。`sva_2d(img,'tapStep',Q)` 与
+`sva_2d(img, tap_step=Q)` 一一对应，第 8 周无需再写薄封装。
+
+### 7.2 验证状态（如实）
+
+本机 `matlab -batch` 报 `License Manager Error -5201`，GUI MATLAB 会话也未执行
+`matlab.engine.shareEngine`，**因此 `.m` 文件尚未在 MATLAB 中实跑**。已完成的验证是
+逐行镜像 `.m` 运算顺序的数值等效校验（不入库的临时脚本）：
+
+| 检查 | 结果 | 判据 |
+|---|---|---|
+| 点目标合成 vs Python `simulate.py` | max\|Δ\| = **0** | 完全一致 |
+| `sva_2d` vs Python `sva.py` | max\|Δ\| = **0** | 完全一致 |
+| `wmax=0` 恒等（2D / 插值链） | 0 / 2.80e−16 | <1e−12 / <1e−10 |
+| α 主瓣 / 第一旁瓣 | 0.000 / 0.500 | <0.05 / >0.35 |
+| 离散剖面 PSLR | −13.62 → −36.26 dB（改善 22.64） | ≥12 dB |
+| −3 dB 主瓣宽度 | 3.468 → 3.468（1.000×） | 变化 ≤5% |
+| 跨实现复数比对（`v01_single.mat`） | max\|Δ\| = **1.63e−10** | <1e−6 |
+| `mode='split'` 路径 | 有限、PSLR −36.26 dB | 改善 ≥10 dB |
+
+待办：在 GUI MATLAB 执行 `matlab.engine.shareEngine` 后运行
+`python src/sidelobe/run_sva_engine.py`（或直接在 GUI 里 `sva_selftest`），
+把 `results/metrics/sidelobe_matlab_crosscheck.json` 的实跑结果回录到本节。
+在此之前，不要在任何汇报中把 MATLAB 版写成「已实跑通过」。

@@ -423,6 +423,46 @@ python scripts/verify_io_and_split.py --net split|svnn|pafnet [--tmpdir DIR]
 |---|---|
 | `src/imaging/run_week3_engine.py` | 连接共享 MATLAB 会话 → `eng.cd(HERE)` → `eng.run("week3_imaging")` → 写 `week3_run_diary.txt` → 回读 `metrics_validation.csv` |
 | `src/autofocus/run_autofocus_engine.py` | 同上，运行 `week3_autofocus` → 回读 `autofocus_metrics.csv` |
+| `src/sidelobe/run_sva_engine.py` | 连接共享会话 → `eng.cd(HERE)` → `eng.run("sva_selftest")` → 写 `sva_run_diary.txt` → 回读 `sidelobe_matlab_crosscheck.json`；**不调用 `eng.quit()`**，避免关闭用户 GUI |
 
 **共享会话**：先在 GUI MATLAB 执行 `matlab.engine.shareEngine`；
 Python 侧 `matlab.engine.connect_matlab()`（可传会话名如 `MATLAB_96368`）。
+
+---
+
+## 11. `src/sidelobe/` · 经典 SVA（V0.1，Python + MATLAB 双实现）
+
+权威说明：`src/sidelobe/README.md`；验收：`docs/plan-sidelobe-20261108.md`。
+
+### 11.1 MATLAB 函数（规划方案 §六.1）
+
+| 调用 | 对应 Python | 说明 |
+|---|---|---|
+| `[y, a] = sva_1d(g, 'tapStep', Q)` | `sva_1d(g, tap_step=Q, return_alpha=True)` | 一维复数剖面，第二输出为逐点 α |
+| `[y, ar, aa] = sva_2d(img, 'tapStep', Q)` | `sva_2d(img, Q, return_alpha=True)` | 先距离向（第 1 维）再方位向（第 2 维）；**Engine 主入口** |
+| `y = sva_oversampled(img, 'oversample', 4, 'decimate', false)` | `sva_oversampled(img, 4, decimate=False)` | 未过采样真实 SLC |
+| `img = sva_point_target(N, Q)` | `make_spectrum` + `image_from_spectrum` | 频域点目标，频率轴 = `fftfreq(N)*N` |
+| `res = sva_analyze_1d(prof)` | `week3_imaging.m::analyze_1d` | 离散剖面 `pslr_db/islr_db/width_3db_samples` |
+| `sva_selftest` | `tests/test_sidelobe_v01.py` | 5 项自检，含与 Python `.mat` 逐点核对 |
+
+**公共 name-value**：`tapStep`（= 过采样倍数 Q）、`wmax`（0.5，设 0 为恒等）、
+`mode`（`'complex'` / `'split'`）、`boundary`（`'edge'` / `'zero'`）、
+`nullGuard`（0.05，设 0 复现 SVNN 官方）、`oversample` / `decimate`（仅 oversampled 版）。
+
+**两个不可回退的实现坑**：
+
+1. 方位向必须用**非共轭转置** `.'`（对应 Python `img.T`）；写成 `'` 会共轭复数相位。
+2. 边界 `edge` 是复制首尾（`repmat`），等价 `np.pad(mode='edge')`；改成补零会在
+   图像边缘产生虚假突变，α 被误推到上界。
+
+### 11.2 Python 侧（同尺度对照链）
+
+| 调用 | 说明 |
+|---|---|
+| `sva_2d(img, Q)` / `sva_oversampled(img, q, decimate=False)` | 经典 SVA 主入口 |
+| `apply_spectral_window(S, (Mr,Ma), name)` | 固定窗频谱加窗 |
+| `analyze_image(img, interp=16)` | 16× sinc 插值后的 PSLR/ISLR/W3/峰值，**SVNN 接入口径** |
+| `run_v01.py` | 一键产出 5 图 + 4 表 + 12 项验收 + 报告 JSON |
+
+跨实现核对：`sva_selftest.m` 读取 `data/processed/sidelobe/v01_single.mat` 的
+`input` / `sva` 两列，判据 `max|Δ| < 1e-6`；数值等效校验实测 1.63e−10。

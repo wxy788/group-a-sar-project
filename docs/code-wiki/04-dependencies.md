@@ -105,6 +105,7 @@ data/raw/Sentinel-L0条带/.venv/Scripts/python.exe -m pip install `
 |---|---|
 | `week3_imaging.m` | 仅内置：`fft2/ifft2/imagesc/jsondecode/save/jsonencode` 等，**无工具箱** |
 | `week3_autofocus.m` | 仅内置：`fft/ifft/fminsearch/optimset/imagesc/jsonencode`，**无工具箱** |
+| `src/sidelobe/sva_*.m` | 仅内置：`fft2/ifft2/fftshift/inputParser/complex/jsonencode/assert`，**无工具箱**；复数 double 计算，与 Python complex128 对齐 |
 | `read_level0.m` | `read_s1_raw` 及工具包 `.m`，间接依赖 Python 解码环境 |
 | `doppler_geo_parameter.m` | 需 `readstruct`（R2020b+）与 `interp1/vecnorm` |
 | `Read_Data_RD.m` | 需 `SARPara` 参数模板（`设置SAR系统参数和成像参数.txt`） |

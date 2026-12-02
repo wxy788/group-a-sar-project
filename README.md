@@ -13,7 +13,9 @@
 
 ## 2. 环境依赖
 
-- MATLAB（含 **MATLAB Engine for Python**，本项目当前未装）
+- MATLAB + **MATLAB Engine for Python**（本机已在解码 venv 安装；命令行
+  `matlab -batch` 受 `License Manager Error -5201` 限制，须走共享 GUI 会话，
+  见 `docs/code-wiki/04-dependencies.md` §8）
 - Python 双 venv（均 uv 管理、CPU 版 torch，路径已被 .gitignore 排除）：
   - **`.venv`（Python 3.12）** → SVNN 旁瓣抑制 + 通用脚本（`read_slc.py` 等）
   - **`envs/pafnet`（Python 3.11）** → PAFnet 自聚焦（`torchbox 1.1.27` + `torchsar 1.1.4` 手动装）
@@ -43,8 +45,11 @@ SAR-Project/
 │   ├── autofocus/            # MATLAB 传统基线（散焦注入/最小熵/PGA）+ 后续 Python 自聚焦网络
 │   │   ├── week3_autofocus.m #   【第3周交付】散焦注入+MEAF+PGA+指标（训练样本已迁至 scripts/）
 │   │   └── run_autofocus_engine.py  # 连共享 GUI MATLAB 会话运行（绕过 License -5201）
-│   ├── sidelobe/             # Python/NumPy: 经典 SVA + 同尺度对照（V0.1）+ 后续 SVNN 网络
-│   │   └── README.md         #   【V0.1 权威说明】算法口径、运行方式、与 SVNN 的对照接口
+│   ├── sidelobe/             # Python/NumPy 实验链 + MATLAB SVA 函数集（V0.1）+ 后续 SVNN
+│   │   ├── sva_*.m           #   【规划方案 §六.1】经典 SVA 的 MATLAB 函数：1D/2D/过采样/自检
+│   │   ├── run_sva_engine.py #   连共享 GUI MATLAB 会话跑 sva_selftest（绕过 License -5201）
+│   │   ├── run_v01.py        #   Python 一键复现：图 / 对照表 / 验收
+│   │   └── README.md         #   【V0.1 权威说明】算法口径、双实现目录约定、对照接口
 │   └── gui/                  # Streamlit 界面 + MATLAB Engine 调用
 ├── envs/                     # Python 虚拟环境（.venv 已忽略；此目录见 .gitignore）
 │   └── pafnet/               #   PAFnet 自聚焦环境（Python 3.11）
@@ -93,6 +98,8 @@ SAR-Project/
 > - 旁瓣抑制 → `src/sidelobe/`（经典 SVA 空变加权 + 固定窗同尺度 Pareto 对照 + 指标/图/表/报告），
 >   说明见 [src/sidelobe/README.md](src/sidelobe/README.md)，
 >   任务与验收记录见 [docs/plan-sidelobe-20261108.md](docs/plan-sidelobe-20261108.md)
+> - 2026-12-02 补齐：规划方案 §六.1 的 **MATLAB SVA 函数封装**（`src/sidelobe/sva_*.m`）
+>   与 Engine 调用链，补记见 [验收记录 §七](docs/plan-sidelobe-20261108.md)
 
 ## 7. 验收要点
 

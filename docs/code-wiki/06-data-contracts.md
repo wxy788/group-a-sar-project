@@ -216,10 +216,11 @@ PSLR、ISLR、−3dB 宽度、峰值定位误差。理论宽度：
 
 | 规则 | 说明 |
 |---|---|
-| 复数结果 | `.mat`（MAT v7.3）或 `.npy`（complex64） |
+| 复数结果 | 自聚焦样本 `.mat`（MAT v7.3）；旁瓣 V0.1 `.mat`（scipy v5，键 `input`/`sva`/`hann`，complex64，MATLAB `load` 直读）或 `.npy`（complex64） |
 | 预览图 | `.png`，落 `results/figures/` |
 | 指标 | `.csv`，落 `results/metrics/` 或 `results/figures/`（`metrics_validation.csv`） |
 | 参数/处理链 | `.json`，与产物同目录、同名前缀 |
+| MATLAB↔Python 核对 | `results/metrics/sidelobe_matlab_crosscheck.json`（`sva_selftest.m` 实跑后生成） |
 | 运行日志 | `*_run_diary.txt`，与脚本同目录 |
 | 权重 | `models/`；`*.pt|*.pth|*.ckpt` 被忽略 |
 | 原始产品 | 只读，**绝不写回 SAFE** |

@@ -37,6 +37,8 @@
 │  │ week3_autofocus │ │ src/sidelobe/     │ │ third_party/SVNN      │  │
 │  │ + toolkit .m    │ │ src/autofocus/    │ │ + 本地适配脚本         │  │
 │  └─────────────────┘ └──────────────────┘ └───────────────────────┘  │
+│  注：src/sidelobe/ 同时提供 Python 实验链（sva.py 等）与 MATLAB 函数集      │
+│      （sva_1d/2d/oversampled.m），后者经 MATLAB Engine 供第 8 周 GUI 调用  │
 └───────────────────────────────┬──────────────────────────────────────┘
 ┌───────────────────────────────▼──────────────────────────────────────┐
 │ 数据 / 契约层                                                         │
@@ -180,7 +182,7 @@ PAFnet 需要 torchbox/torchsar，且官方代码按 Python 3.11 验证。
 | `src/imaging/` | 数据接入 + RD 成像 + 传统算法 | 是 |
 | `src/imaging/sentinel_l0_toolkit/` | 第三方解码/成像工具包（助教提供） | 是（代码） |
 | `src/autofocus/` | 自聚焦基线与样本生成 | 是 |
-| `src/sidelobe/` | 经典 SVA 传统基线 + 同尺度固定窗对照（V0.1）；后续 SVNN | 是 |
+| `src/sidelobe/` | 经典 SVA 传统基线（Python 实验链 + MATLAB 函数集）+ 同尺度固定窗对照（V0.1）；后续 SVNN | 是 |
 | `src/gui/` | Streamlit 界面（待实现） | 占位 |
 | `scripts/` | 数据划分、契约核验、下载 | 是 |
 | `third_party/` | 官方网络实现（PAFnet / SVNN） | 否（克隆） |
