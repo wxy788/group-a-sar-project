@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-29T10:05:26.255002+00:00",
+  "generated_at": "2026-12-02T09:21:01.010319+00:00",
   "strategy": "scene-level fixed split; append-only; deterministic hash fallback",
   "ratio": {
     "train": 70,
@@ -9,8 +9,22 @@
   "seed": 2020,
   "source_inventory": "data\\splits\\scene_inventory.csv",
   "splits": {
-    "train": [],
-    "val": [],
+    "train": [
+      "SIM_AF_0001",
+      "SIM_AF_0002",
+      "SIM_AF_0003",
+      "SIM_AF_0004",
+      "SIM_AF_0005",
+      "SIM_AF_0006",
+      "SIM_AF_0007",
+      "SIM_AF_0008",
+      "SIM_AF_0009",
+      "SIM_AF_0010"
+    ],
+    "val": [
+      "SIM_AF_0011",
+      "SIM_AF_0012"
+    ],
     "test": [
       "S1A_20250303T140022_072E7E"
     ]
@@ -26,6 +40,138 @@
       "status": "available",
       "split": "test",
       "note": "唯一真实场景；保留作两网络的真实泛化/定性评估集（不参与合成训练，避免泄漏）"
+    },
+    "SIM_AF_0001": {
+      "platform": "SIM",
+      "sensor_mode": "SM",
+      "acquisition_date": "2026-12-02",
+      "products": "SIM",
+      "polarization": "VV",
+      "source": "仿真",
+      "status": "simulated",
+      "split": "train",
+      "note": "B1同源多点目标仿真场景0001；独立目标布局；自聚焦训练"
+    },
+    "SIM_AF_0002": {
+      "platform": "SIM",
+      "sensor_mode": "SM",
+      "acquisition_date": "2026-12-02",
+      "products": "SIM",
+      "polarization": "VV",
+      "source": "仿真",
+      "status": "simulated",
+      "split": "train",
+      "note": "B1同源多点目标仿真场景0002；独立目标布局；自聚焦训练"
+    },
+    "SIM_AF_0003": {
+      "platform": "SIM",
+      "sensor_mode": "SM",
+      "acquisition_date": "2026-12-02",
+      "products": "SIM",
+      "polarization": "VV",
+      "source": "仿真",
+      "status": "simulated",
+      "split": "train",
+      "note": "B1同源多点目标仿真场景0003；独立目标布局；自聚焦训练"
+    },
+    "SIM_AF_0004": {
+      "platform": "SIM",
+      "sensor_mode": "SM",
+      "acquisition_date": "2026-12-02",
+      "products": "SIM",
+      "polarization": "VV",
+      "source": "仿真",
+      "status": "simulated",
+      "split": "train",
+      "note": "B1同源多点目标仿真场景0004；独立目标布局；自聚焦训练"
+    },
+    "SIM_AF_0005": {
+      "platform": "SIM",
+      "sensor_mode": "SM",
+      "acquisition_date": "2026-12-02",
+      "products": "SIM",
+      "polarization": "VV",
+      "source": "仿真",
+      "status": "simulated",
+      "split": "train",
+      "note": "B1同源多点目标仿真场景0005；独立目标布局；自聚焦训练"
+    },
+    "SIM_AF_0006": {
+      "platform": "SIM",
+      "sensor_mode": "SM",
+      "acquisition_date": "2026-12-02",
+      "products": "SIM",
+      "polarization": "VV",
+      "source": "仿真",
+      "status": "simulated",
+      "split": "train",
+      "note": "B1同源多点目标仿真场景0006；独立目标布局；自聚焦训练"
+    },
+    "SIM_AF_0007": {
+      "platform": "SIM",
+      "sensor_mode": "SM",
+      "acquisition_date": "2026-12-02",
+      "products": "SIM",
+      "polarization": "VV",
+      "source": "仿真",
+      "status": "simulated",
+      "split": "train",
+      "note": "B1同源多点目标仿真场景0007；独立目标布局；自聚焦训练"
+    },
+    "SIM_AF_0008": {
+      "platform": "SIM",
+      "sensor_mode": "SM",
+      "acquisition_date": "2026-12-02",
+      "products": "SIM",
+      "polarization": "VV",
+      "source": "仿真",
+      "status": "simulated",
+      "split": "train",
+      "note": "B1同源多点目标仿真场景0008；独立目标布局；自聚焦训练"
+    },
+    "SIM_AF_0009": {
+      "platform": "SIM",
+      "sensor_mode": "SM",
+      "acquisition_date": "2026-12-02",
+      "products": "SIM",
+      "polarization": "VV",
+      "source": "仿真",
+      "status": "simulated",
+      "split": "train",
+      "note": "B1同源多点目标仿真场景0009；独立目标布局；自聚焦训练"
+    },
+    "SIM_AF_0010": {
+      "platform": "SIM",
+      "sensor_mode": "SM",
+      "acquisition_date": "2026-12-02",
+      "products": "SIM",
+      "polarization": "VV",
+      "source": "仿真",
+      "status": "simulated",
+      "split": "train",
+      "note": "B1同源多点目标仿真场景0010；独立目标布局；自聚焦训练"
+    },
+    "SIM_AF_0011": {
+      "platform": "SIM",
+      "sensor_mode": "SM",
+      "acquisition_date": "2026-12-02",
+      "products": "SIM",
+      "polarization": "VV",
+      "source": "仿真",
+      "status": "simulated",
+      "split": "val",
+      "note": "B1同源多点目标仿真场景0011；独立目标布局；自聚焦验证"
+    },
+    "SIM_AF_0012": {
+      "platform": "SIM",
+      "sensor_mode": "SM",
+      "acquisition_date": "2026-12-02",
+      "products": "SIM",
+      "polarization": "VV",
+      "source": "仿真",
+      "status": "simulated",
+      "split": "val",
+      "note": "B1同源多点目标仿真场景0012；独立目标布局；自聚焦验证"
     }
   }
 }

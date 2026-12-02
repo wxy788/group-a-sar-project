@@ -36,8 +36,8 @@
 %
 % 产出：
 %   data/processed/autofocus/cases/af_case_*.mat        9 组案例的 参考/散焦/复原/phi
-%   data/processed/autofocus/samples/*.mat              第4周网络训练用 256×256 散焦-参考对
-%   data/processed/autofocus/dataset_index.csv          样本索引（误差类型/参数/来源）
+%   【网络样本不由本脚本生成】见第 4 节：train/val 与 test 样本、dataset_index.csv
+%     统一由 scripts/make_af_samples.py 维护（真实景仅 test，严禁参与训练）。
 %   results/metrics/autofocus_metrics.csv               逐案例指标表
 %   results/figures/autofocus_summary.png               熵/NRMSE 汇总
 %   results/figures/autofocus_case_*.png                代表性案例 2×2 对比图
@@ -147,22 +147,26 @@ for k = 1:nC
         'cs', 'r', '-v7.3');
 end
 
-%% 4. 第 4 周网络训练用散焦样本（256×256，真实 SLC）
-fprintf('\n=== 4. 生成网络训练用散焦-参考样本 ===\n');
-samp_info = make_training_samples(SLC_MAT, SAMP_DIR, 256, 12, 2);
-fprintf('  已生成 %d 对 256x256 复数样本 -> %s\n', numel(samp_info), SAMP_DIR);
+%% 4. 网络样本：由 Python 侧统一生成（真实景仅 test，严禁参与训练）
+% 用户 2026-12-02 决策：唯一真实景固定为 test（docs/data-pipeline.md §1），
+% 本脚本历史生成的 24 对 256x256 样本取自真实 SM SLC，若用于训练会造成场景级泄漏。
+% 现由 scripts/make_af_samples.py 统一负责：
+%   · train/val -> 纯仿真 B1 同源多点目标场景（每个场景独立 scene_id）
+%   · test      -> 历史 24 对真实景样本迁入 samples/test/，只做定性评估
+%   · 索引 dataset_index.csv 带 scene_id/split/source，与 scene_split.json 核对
+% 因此本脚本【不再生成训练样本、也不改写索引】，避免重跑时把真实景样本写回训练集。
+fprintf('\n=== 4. 网络样本由 scripts/make_af_samples.py 生成（本脚本不再生成）===\n');
 
-%% 5. 写出指标 CSV / 索引 CSV / JSON / 图
+%% 5. 写出指标 CSV / JSON / 图（样本索引由 Python 脚本维护）
 fprintf('\n=== 5. 输出指标与图 ===\n');
 write_metrics_csv(fullfile(MET_DIR, 'autofocus_metrics.csv'), R);
-write_sample_index(fullfile(AF_DIR, 'dataset_index.csv'), samp_info);
 fig_summary(R, fullfile(FIG_DIR, 'autofocus_summary.png'));
 fig_case(R(cellfun(@(x) strcmp(x, 'E2'), {R.id})), CASE_DIR, fullfile(FIG_DIR, 'autofocus_case_quad.png'));
 fig_case(R(cellfun(@(x) strcmp(x, 'E5'), {R.id})), CASE_DIR, fullfile(FIG_DIR, 'autofocus_case_multitone.png'));
 fig_case(R(cellfun(@(x) strcmp(x, 'E3'), {R.id})), CASE_DIR, fullfile(FIG_DIR, 'autofocus_case_sin.png'));
 fig_entropy_curves(R, fullfile(FIG_DIR, 'autofocus_entropy_curves.png'));
 fprintf('  CSV: %s\n', fullfile(MET_DIR, 'autofocus_metrics.csv'));
-fprintf('  索引: %s\n', fullfile(AF_DIR, 'dataset_index.csv'));
+fprintf('  样本索引: 由 scripts/make_af_samples.py 维护（本脚本不改写）\n');
 
 %% 6. 验收（规划方案 七.1 自聚焦条目）
 fprintf('\n=== 验收结论（规划方案 七.1 · 自聚焦）===\n');
@@ -565,7 +569,9 @@ function w = width3db(prof)
 end
 
 function info = make_training_samples(slc_mat, out_dir, blk, n_win, n_err)
-% 从真实 SM SLC 抽 blk x blk 块，每块注入 n_err 种随机/正弦误差，保存网络训练样本对。
+% 【历史实现，已停用】从真实 SM SLC 抽块生成散焦-参考对。
+% 2026-12-02 起不再调用：真实景样本只做 test 定性评估，训练样本改为纯仿真，
+% 由 scripts/make_af_samples.py 生成。保留函数仅供复现第三周历史结果。
     S = load(slc_mat, 'slc');
     slc = double(S.slc);
     info = struct([]);
@@ -624,7 +630,8 @@ function write_metrics_csv(path, R)
 end
 
 function write_sample_index(path, info)
-% 样本索引 CSV（供第 4 周训练脚本按场景/误差类型读取）。
+% 【历史实现，已停用】样本索引 CSV。
+% 现在由 scripts/make_af_samples.py 写出带 scene_id/split/source 的统一索引。
     fid = fopen(path, 'w', 'n', 'UTF-8');
     fprintf(fid, 'file,error_type,phase_rms_rad,row0,col0,size\n');
     for k = 1:numel(info)

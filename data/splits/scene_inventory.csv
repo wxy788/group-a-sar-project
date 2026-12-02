@@ -23,3 +23,17 @@
 #   note            备注
 scene_id,platform,sensor_mode,acquisition_date,products,polarization,source,status,assigned_split,note
 S1A_20250303T140022_072E7E,Sentinel-1A,SM,2025-03-03,RAW;SLC,VV;VH,ASF,available,test,唯一真实场景；保留作两网络的真实泛化/定性评估集（不参与合成训练，避免泄漏）
+# 以下为 2026-12-02 追加的自聚焦合成场景：由 scripts/make_af_samples.py 基于 B1 同源带限 PSF 生成，
+# 每个 scene 独立随机点目标布局，显式分配 train/val（真实景仍固定为 test，append-only 不改旧分配）。
+SIM_AF_0001,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,B1同源多点目标仿真场景0001；独立目标布局；自聚焦训练
+SIM_AF_0002,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,B1同源多点目标仿真场景0002；独立目标布局；自聚焦训练
+SIM_AF_0003,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,B1同源多点目标仿真场景0003；独立目标布局；自聚焦训练
+SIM_AF_0004,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,B1同源多点目标仿真场景0004；独立目标布局；自聚焦训练
+SIM_AF_0005,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,B1同源多点目标仿真场景0005；独立目标布局；自聚焦训练
+SIM_AF_0006,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,B1同源多点目标仿真场景0006；独立目标布局；自聚焦训练
+SIM_AF_0007,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,B1同源多点目标仿真场景0007；独立目标布局；自聚焦训练
+SIM_AF_0008,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,B1同源多点目标仿真场景0008；独立目标布局；自聚焦训练
+SIM_AF_0009,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,B1同源多点目标仿真场景0009；独立目标布局；自聚焦训练
+SIM_AF_0010,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,train,B1同源多点目标仿真场景0010；独立目标布局；自聚焦训练
+SIM_AF_0011,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,val,B1同源多点目标仿真场景0011；独立目标布局；自聚焦验证
+SIM_AF_0012,SIM,SM,2026-12-02,SIM,VV,仿真,simulated,val,B1同源多点目标仿真场景0012；独立目标布局；自聚焦验证

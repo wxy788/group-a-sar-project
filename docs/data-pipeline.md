@@ -23,7 +23,9 @@
 - **append-only**：新增场景时，旧 scene 的分配**永不改动**，只在尾部追加，从根上杜绝泄漏。
 - **当前状态**：仅有 1 景真实数据 `S1A_20250303T140022_072E7E`（RAW+SLC 同一次采集），
   已显式保留为 **`test`**（两网络的真实泛化/定性评估集，不参与合成训练）。
-  `train`/`val` 待后续经 `scripts/download_s1_data.py` 下载更多场景或合成场景后补充。
+  **2026-12-02 已补齐自聚焦合成场景**：追加 `SIM_AF_0001..0012` 共 12 个仿真场景
+  （10 train / 2 val，显式分配），由 `scripts/make_af_samples.py` 基于 B1 同源带限 PSF
+  生成，每个场景独立随机点目标布局；详见 §4.2。旁瓣抑制线的合成样本仍待第 4 周补充。
 
 ### 复现命令
 ```bash
@@ -79,17 +81,36 @@ python scripts/verify_io_and_split.py --net split    # 泄漏检查（纯标准�
 envs/pafnet/Scripts/python.exe  scripts/verify_io_and_split.py --net pafnet # PAFnet 契约
 ```
 
-最近一次核对（2026-10-29）：
-- `split`：✅ 无跨集泄漏；⚠️ train/val 为空（待补充场景，符合设计）。
+最近一次核对（2026-12-02，`scripts/verify_io_and_split.py --net split`）：
+- `split`：✅ 无跨集泄漏；✅ train/val/test 均非空（train=10 / val=2 / test=1 场景）。
+- 样本级核对（`scripts/make_af_samples.py --check`）：✅ 索引 120 行与 `scene_split.json`
+  逐行一致；train=80 / val=16 全部为 `simulated_b1`；test=24 全部为 `real_slc`。
+
+历史核对（2026-10-29）：
+- `split`：✅ 无跨集泄漏；⚠️ 当时 train/val 为空（待补充场景，符合设计）。
 - `svnn`：✅ 5/5 —— 形状一致、float 幅度、前向保长、复数推理守恒、标签语义（sample 旁瓣 > gt）。
 - `pafnet`：✅ 5/5 —— 输入 `(1,256,256,2)`、输出守恒、`ca(1,2)` 正确、熵为有限标量、聚焦后熵↓。
 
 ---
 
 ## 4. 后续衔接（第 3–4 周）
-1. **造训练样本**（服务第 4 周）：
-   - 自聚焦：从 SLC/RAW 抽 ROI，注入可控方位相位误差 → 散焦块 (`src/autofocus/`)。
-   - 旁瓣抑制：抽强/弱目标 1D 剖面，合成 `sample`(高旁瓣)/`gt`(干净) 对 (`src/sidelobe/`)。
-2. **样本 → 集合映射**：每个样本记录其 `scene_id`，由 `scene_split.json` 决定落入
-   train/val/test，保证场景级不跨集（脚本已支持，待样本就绪后批量标注）。
-3. **指标**：传统 PGA/SVA 与两网络的 PSLR/ISLR/熵对比（`results/metrics/`）。
+
+### 4.1 造训练样本
+1. **自聚焦 ✅ 已完成（2026-12-02）**：`scripts/make_af_samples.py` 以 B1 同源带限 PSF
+   生成 12 个独立仿真场景 → 96 对 256×256 散焦-参考样本（train 80 / val 16）。
+2. **旁瓣抑制 ⏳ 待做**：抽强/弱目标 1D 剖面，合成 `sample`(高旁瓣)/`gt`(干净) 对
+   (`src/sidelobe/`)，同样按 `scene_id` 落集。
+
+### 4.2 样本 → 集合映射（✅ 已落地；原「待样本就绪后批量标注」已完成）
+- 权威划分：`data/splits/scene_split.json`（由 `scene_inventory.csv` 经
+  `scripts/make_scene_split.py` 生成，append-only，旧分配永不改动）。
+- 统一索引：`data/processed/autofocus/dataset_index.csv`，每行带
+  `scene_id` / `split` / `source`；`make_af_samples.py --check` 逐行核对两者一致。
+- **真实景 24 对**（原 `week3_autofocus.m` 从 SM SLC 切片生成）已迁入
+  `samples/test/`，`scene_id=S1A_20250303T140022_072E7E`、`split=test`，
+  **只做定性评估，不参与训练**。这修正了此前「24 对用于第 4 周训练」会造成
+  场景级泄漏的问题（用户 2026-12-02 选定方案）。
+- `week3_autofocus.m` 第 4 节已改为不再生成训练样本、也不改写索引，避免重跑回退。
+
+### 4.3 指标
+3. 传统 PGA/SVA 与两网络的 PSLR/ISLR/熵对比（`results/metrics/`）。

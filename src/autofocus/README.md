@@ -1,7 +1,15 @@
 # src/autofocus · 自聚焦模块
 
-本目录存放**自聚焦**相关的 MATLAB 代码（规划方案 §三「阶段二 深度学习自聚焦」的传统基线与样本构造部分）。
+本目录存放**自聚焦**相关的 MATLAB 代码（规划方案 §三「阶段二 深度学习自聚焦」的传统基线部分）。
 网络侧（PAFnet）在 `envs/pafnet` 的 Python/PyTorch 环境中，第 4 周起接入。
+
+> **2026-12-02 数据契约变更**：唯一真实景固定为 `test`，不参与训练。
+> 网络训练/验证样本全部改为纯仿真（B1 同源多点目标），由
+> `scripts/make_af_samples.py` 统一生成到 `samples/train/`、`samples/val/`；
+> 本目录历史生成的 24 对真实景样本已迁入 `samples/test/`，**只做定性评估**。
+> `week3_autofocus.m` 不再生成训练样本、也不改写 `dataset_index.csv`。
+> 一键复现：`python scripts/make_af_samples.py --check`（校验）/ 不带参数（重新生成），
+> 依赖见根 `requirements.txt`（需 numpy + h5py）。
 
 ## 目录结构
 
@@ -73,8 +81,9 @@ PGA 内建 **「熵不劣化守卫」**：每轮补偿前先算熵，若候选�
 | 产物 | 路径 |
 |---|---|
 | 9 组案例（参考/散焦/MEAF/PGA 复数图 + φ 真值/估计） | `data/processed/autofocus/cases/af_case_E*.mat` |
-| 第 4 周网络训练用 256×256 散焦-参考对（24 对） | `data/processed/autofocus/samples/af_pair_*.mat` |
-| 样本索引（误差类型/RMS/来源坐标） | `data/processed/autofocus/dataset_index.csv` |
+| **train/val 训练样本**（96 对 256×256，纯仿真 B1 同源） | `data/processed/autofocus/samples/train/`、`val/af_sim_*.mat` |
+| **test 定性评估样本**（24 对，真实景，不参与训练） | `data/processed/autofocus/samples/test/af_pair_*.mat` |
+| 统一样本索引（含 `scene_id`/`split`/`source`、误差类型/RMS/坐标） | `data/processed/autofocus/dataset_index.csv` |
 | 验收结论 | `data/processed/autofocus/autofocus_week3_report.json` |
 | 逐案例指标表 | `results/metrics/autofocus_metrics.csv` |
 | 汇总图/案例对比图/PGA 收敛曲线 | `results/figures/autofocus_*.png` |
