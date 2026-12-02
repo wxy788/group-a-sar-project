@@ -245,7 +245,9 @@ python src/sidelobe/run_sva_engine.py
 `sva_selftest` 输出 `results/metrics/sidelobe_matlab_crosscheck.json`；第 4 项核对
 依赖 `data/processed/sidelobe/v01_single.mat`（先跑 `run_v01.py` 生成），缺失时自动跳过。
 `run_sva_engine.py` 与 `run_autofocus_engine.py` 同一套调用约定，但**不调用
-`eng.quit()`**，避免误关用户 GUI。实跑结果按 `docs/plan-sidelobe-20261108.md` §七 回录。
+`eng.quit()`**，避免误关用户 GUI。2026-12-02 已按方式 B 实跑通过（5 项全过、
+跨实现 1.63e−10），结果见 `results/metrics/sidelobe_matlab_crosscheck.json` 与
+`docs/plan-sidelobe-20261108.md` §七。
 
 故障排查补充：
 

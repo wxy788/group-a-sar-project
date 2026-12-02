@@ -103,11 +103,13 @@ out2 = sva_2d(img, 'tapStep', 4, 'mode', 'split', 'nullGuard', 0);  % SVNN 官�
 `max|Δ| < 1e-6`；结果写入 `results/metrics/sidelobe_matlab_crosscheck.json`。
 全新 clone 若无该 `.mat`，第 4 项自动跳过，其余 4 项仍可独立运行。
 
-本机 MATLAB 无法批次启动，因此仓库交付时先用**逐行镜像 `.m` 逻辑的数值等效
-校验**确认翻译正确：点目标合成与 `simulate.py` 误差 `0`、`sva_2d` 与 `sva.py`
-误差 `0`、跨实现复数比对误差 `1.63e-10`（仅 complex64 量化），5 项阈值全通过。
-**这不等同于 MATLAB 实跑**；实跑结果待共享会话可用后补录，见
-`docs/plan-sidelobe-20261108.md` §七。
+**已于 2026-12-02 在 MATLAB R2024b（24.2.0.3361896）实跑通过**：共享 GUI 会话下
+执行 `python src/sidelobe/run_sva_engine.py` → `sva_selftest`，5 项自检全过
+（`n_failed=0`、`all_ok=true`），跨实现复数比对 `max|Δ| = 1.63e−10`（仅 complex64
+量化，判据 `<1e−6`），PSLR −13.62 → −36.26 dB 且 −3 dB 主瓣宽度 1.000× 不变。
+逐项数值与运行说明见 `results/metrics/sidelobe_matlab_crosscheck.json` 与
+`docs/plan-sidelobe-20261108.md` §七。命令行 `matlab -batch` 仍受本机
+`License -5201` 限制，需用共享会话方式（§2.2）。
 
 ---
 
@@ -239,9 +241,10 @@ m = analyze_image(pred, interp=16)          # 与 SVA / 固定窗完全相同的
 1. **深度网络未纳入**：SVNN 属第 4–7 周；本版只交付传统基线与同尺度对照接口。
 2. **真实 SLC 收益有限**：Sentinel-1 IPF 已做方位加权且过采样有限，SVA 主要带来整体
    幅度下降（实测 mean |I| 32.7→30.4），无真值只能定性；第 5–7 周需补独立场景适配与失败案例。
-3. **MATLAB 实跑尚未补录**：规划方案 §六.1 的函数封装已交付（`sva_1d/2d/oversampled.m`），
-   但本机 `matlab -batch` 受 `License -5201` 限制，只能用数值等效校验 + 待共享 GUI 会话
-   实跑（见 §2.3）；第 8 周 Streamlit 集成时直接调用 `sva_2d` 即可，不再需要另写薄封装。
+3. **MATLAB 批次启动受限（不影响调用）**：规划方案 §六.1 的函数封装已交付并在共享
+   GUI 会话中实跑通过（`sva_selftest` 5 项全过，见 §2.3）；本机 `matlab -batch` 的
+   `License -5201` 只限制命令行批次启动。第 8 周 Streamlit 集成时经共享会话调用
+   `sva_2d` 即可，不再需要另写薄封装。
 4. **邻近弱目标幅度偏低约 30%**：经典 SVA/最小幅度约束类方法的共性问题，交由
    SVNN（MEC 监督）或 CNN+RSVA（幅度补偿）路线解决。
 5. **固定窗未做相干增益补偿**：表中峰值保持为原始二维相干增益；实际工程会归一化，

@@ -122,7 +122,8 @@ y(n)=g(n)+α(n)[g(n-L)+g(n+L)],  L=Q (过采样倍数)
 1. **语言/封装偏差（2026-12-02 已消除）**：规划方案 §二.2 / §六.1 要求「传统方法用
    MATLAB、SVA 封装为 MATLAB 函数」。V0.1 当时按「与 SVNN 同尺度对照」的需要先交
    Python/NumPy；现已补齐 `src/sidelobe/*.m` 函数集，与 Python 逐行等价（见 §七），
-   复数 `.mat` 也可直接 `load`。**剩余偏差仅为「本机未完成 MATLAB 实跑」**。
+   复数 `.mat` 也可直接 `load`，并于 2026-12-02 在 MATLAB R2024b 共享会话中实跑通过。
+   **此项偏差已完全消除。**
 2. **深度网络未纳入**：SVNN 属第 4–7 周；本版只交付传统基线与评估接口，
    「原输入 / SVA / 网络输出」三列对比暂缺第三列。
 3. **邻近弱目标幅度偏低约 30%**：经典 SVA（最小幅度约束类）在强弱邻近目标处会
@@ -171,22 +172,24 @@ y(n)=g(n)+α(n)[g(n-L)+g(n+L)],  L=Q (过采样倍数)
 
 ### 7.2 验证状态（如实）
 
-本机 `matlab -batch` 报 `License Manager Error -5201`，GUI MATLAB 会话也未执行
-`matlab.engine.shareEngine`，**因此 `.m` 文件尚未在 MATLAB 中实跑**。已完成的验证是
-逐行镜像 `.m` 运算顺序的数值等效校验（不入库的临时脚本）：
+**2026-12-02 已完成 MATLAB 实跑**：GUI MATLAB 执行 `matlab.engine.shareEngine` 共享
+会话（实测会话名 `MATLAB_10736`）后，运行
+`python src/sidelobe/run_sva_engine.py` → `sva_selftest`，环境为
+**MATLAB 24.2.0.3361896 (R2024b) Update 10**，5 项自检全过
+（`n_failed=0`、`all_ok=true`）。原始数值落盘于
+`results/metrics/sidelobe_matlab_crosscheck.json`（已入库）：
 
-| 检查 | 结果 | 判据 |
+| 检查（实跑） | 结果 | 判据 |
 |---|---|---|
-| 点目标合成 vs Python `simulate.py` | max\|Δ\| = **0** | 完全一致 |
-| `sva_2d` vs Python `sva.py` | max\|Δ\| = **0** | 完全一致 |
-| `wmax=0` 恒等（2D / 插值链） | 0 / 2.80e−16 | <1e−12 / <1e−10 |
-| α 主瓣 / 第一旁瓣 | 0.000 / 0.500 | <0.05 / >0.35 |
-| 离散剖面 PSLR | −13.62 → −36.26 dB（改善 22.64） | ≥12 dB |
-| −3 dB 主瓣宽度 | 3.468 → 3.468（1.000×） | 变化 ≤5% |
-| 跨实现复数比对（`v01_single.mat`） | max\|Δ\| = **1.63e−10** | <1e−6 |
-| `mode='split'` 路径 | 有限、PSLR −36.26 dB | 改善 ≥10 dB |
+| `wmax=0` 恒等（2D / `sva_oversampled`） | 0 / 1.11e−16 | <1e−12 / <1e−10 |
+| α 主瓣 / 第一旁瓣 / 取值范围 | 0.000 / 0.500 / [0.000, 0.500] | <0.05 / >0.35 / 在界内 |
+| 离散剖面 PSLR | −13.62 → **−36.26 dB**（改善 22.64） | ≥12 dB |
+| −3 dB 主瓣宽度 | 3.468 → 3.468（**1.000×**） | 变化 ≤5% |
+| 跨实现复数比对（`v01_single.mat`） | max\|Δ\| = **1.63e−10**（相对 1.62e−10） | <1e−6 |
+| `mode='split'` 路径（SVNN 官方口径） | PSLR −36.26 dB | 改善 ≥10 dB |
 
-待办：在 GUI MATLAB 执行 `matlab.engine.shareEngine` 后运行
-`python src/sidelobe/run_sva_engine.py`（或直接在 GUI 里 `sva_selftest`），
-把 `results/metrics/sidelobe_matlab_crosscheck.json` 的实跑结果回录到本节。
-在此之前，不要在任何汇报中把 MATLAB 版写成「已实跑通过」。
+说明：跨实现误差量级仅来自 Python 侧 `complex64` 量化；`sva_selftest` 缺失该 `.mat`
+时第 4 项自动跳过，其余 4 项仍可独立运行。命令行 `matlab -batch` 在本机仍受
+`License Manager Error -5201` 限制，故复现须走共享会话（或直接在 GUI 中运行
+`sva_selftest`）。此前同条件下的数值等效校验（点目标合成与 `sva_2d` 对 Python
+误差均为 0）与实跑结论一致。

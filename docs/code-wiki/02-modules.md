@@ -150,11 +150,12 @@ make_training_samples() → 256×256 散焦-参考对
   `analyze_image` 的同一复数评估口径，再做官方 `(B,1,L)` 数据加载与 512 分块推理。
 - **MATLAB 函数集（2026-12-02 补齐，规划方案 §六.1）**：`sva_axis.m`（内核）→
   `sva_1d/2d/oversampled.m`（接口），默认值、坐标、α 定义与 Python 逐行等价；
-  方位向用非共轭转置 `.'`。本机 `matlab -batch` 受 `License -5201` 限制，已做数值
-  等效校验（点目标与 `sva_2d` 对 Python 误差均为 0、跨实现复数比对 1.63e−10），
-  **实跑结果待共享 GUI 会话可用后补录**，见 `docs/plan-sidelobe-20261108.md` §七。
-- **待办**：共享会话下补跑 `sva_selftest` 并回录实跑结果、第 8 周 Streamlit 经 Engine
-  调用 `sva_2d` 实现方法切换、真实 SLC 独立场景适配与失败案例。
+  方位向用非共轭转置 `.'`。2026-12-02 在 MATLAB R2024b 共享会话中**已实跑通过**
+  `sva_selftest`（5 项全过、跨实现复数比对 1.63e−10、主瓣宽度 1.000×），数值见
+  `results/metrics/sidelobe_matlab_crosscheck.json` 与 `docs/plan-sidelobe-20261108.md` §七；
+  命令行 `matlab -batch` 在本机仍受 `License -5201` 限制。
+- **待办**：第 8 周 Streamlit 经 Engine 调用 `sva_2d` 实现方法切换、真实 SLC 独立场景
+  适配与失败案例。
 
 ---
 

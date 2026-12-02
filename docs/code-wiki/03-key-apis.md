@@ -465,4 +465,5 @@ Python 侧 `matlab.engine.connect_matlab()`（可传会话名如 `MATLAB_96368`�
 | `run_v01.py` | 一键产出 5 图 + 4 表 + 12 项验收 + 报告 JSON |
 
 跨实现核对：`sva_selftest.m` 读取 `data/processed/sidelobe/v01_single.mat` 的
-`input` / `sva` 两列，判据 `max|Δ| < 1e-6`；数值等效校验实测 1.63e−10。
+`input` / `sva` 两列，判据 `max|Δ| < 1e-6`；MATLAB R2024b 实跑实测 1.63e−10，
+结果见 `results/metrics/sidelobe_matlab_crosscheck.json`。
