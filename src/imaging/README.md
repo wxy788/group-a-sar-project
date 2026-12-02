@@ -169,8 +169,18 @@ H_ref(ft, fe; R) = exp( +j·(4π/c)·R·sqrt((f0+ft)² − (c·fe/(2V))²) ) · 
 - **T1 数据说明表**：`data/processed/data_description_table.md` / `.csv`
 - **T2 真实 SM Level-0 聚焦**：`data/processed/real_focused.mat`（复数图）
   + `results/figures/real_focused_amplitude.png` + `real_focused_report.json`
+- **显示与剖面补齐（2026-12-02）**：
+  1. 原始回波 → `results/figures/echo_raw_amplitude.png`（注明输入已距离压缩）
+  2. 距离压缩结果验证 → `results/figures/range_compression_check.png`
+     （**不做二次压缩**；用距离谱去线性相位残差佐证压缩状态）
+  3. 最终复数图像 → `results/figures/real_focused_complex.png`
+     （幅度 / 相位 / 实部 / 虚部四联）
+  4. 真实景剖面 → `results/figures/real_focused_profiles.png`
+     + `data/processed/real_focused_profiles.mat`（复数剖面）
+     + `data/processed/real_focused_profiles.csv`（W3 / PSLR / ISLR）
 - **T3 仿真点目标 PSF 基线**：`data/processed/simulation/sim_single.mat`、`sim_multi.mat`
   + `results/figures/sim_*_overview.png` / `sim_*_profile.png`
+  + `data/processed/simulation/sim_*_profile.mat`（仿真剖面数据，图/数据同存）
 - **T4 指标函数验证（验收）**：`results/figures/metrics_validation.csv` + 命令行验收结论
 
 指标口径（PSLR / ISLR / −3dB 主瓣宽度 / 峰值位置误差）见 `week3_imaging.m` 内 `analyze_1d`/`analyze_2d`，
