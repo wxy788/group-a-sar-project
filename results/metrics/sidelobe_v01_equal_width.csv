@@ -1,0 +1,4 @@
+﻿method,method_label,W_ref_px,PSLR_SVA_dB,ISLR_SVA_dB,PSLR_native_dB,W_native_px,W_native_ratio,lambda_at_equal_width,W_at_equal_width_px,PSLR_at_equal_width_dB,PSLR_gap_at_equal_width_dB,lambda_at_equal_PSLR,W_at_equal_PSLR_px,W_cost_at_equal_PSLR,bandwidth_beta,W_with_beta_px,PSLR_with_beta_dB
+hamming,Hamming,3.625,-31.127,-34.148,-42.662,5.25,1.4483,0.0,3.625,-13.261,17.865,0.8608,4.679,1.2908,1.4375,3.75,-42.668
+hann,Hann,3.625,-31.127,-34.148,-31.468,5.875,1.6207,0.0,3.625,-13.261,17.865,0.792,4.71,1.2993,1.5896,3.625,-31.468
+blackman,Blackman,3.625,-31.127,-34.148,-58.109,6.625,1.8276,0.0,3.625,-13.261,17.865,0.8394,5.072,1.3992,1.8137,3.75,-58.11

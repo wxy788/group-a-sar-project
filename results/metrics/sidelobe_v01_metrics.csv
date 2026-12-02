@@ -1,0 +1,37 @@
+﻿scenario,axis,method,method_label,kind,pslr_db,islr_db,width_3db_px,width_ratio_vs_rect,peak_amp,peak_ratio_vs_rect,mainlobe_valid,runtime_ms
+single,range,rect,矩形窗(原输入),输入,-13.261,-9.681,3.625,1.0,1.007828,1.0,True,0.0
+single,range,sva,SVA(经典),SVA,-31.127,-34.148,3.625,1.0,1.007828,1.0,True,226.11
+single,range,hamming,Hamming,固定窗,-42.662,-34.383,5.25,1.4483,0.291938,0.2897,True,67.7
+single,range,hann,Hann,固定窗,-31.468,-32.884,5.875,1.6207,0.25,0.2481,True,64.09
+single,range,blackman,Blackman,固定窗,-58.109,-57.163,6.625,1.8276,0.1764,0.175,True,61.9
+single,range,sva_split,SVA(SVNN 实现),SVA,-31.008,-34.01,3.625,1.0,1.0,0.9922,True,330.16
+single,azimuth,rect,矩形窗(原输入),输入,-13.261,-9.681,3.625,1.0,1.007828,1.0,True,0.0
+single,azimuth,sva,SVA(经典),SVA,-31.127,-34.148,3.625,1.0,1.007828,1.0,True,226.11
+single,azimuth,hamming,Hamming,固定窗,-42.662,-34.383,5.25,1.4483,0.291938,0.2897,True,67.7
+single,azimuth,hann,Hann,固定窗,-31.468,-32.884,5.875,1.6207,0.25,0.2481,True,64.09
+single,azimuth,blackman,Blackman,固定窗,-58.109,-57.163,6.625,1.8276,0.1764,0.175,True,61.9
+single,azimuth,sva_split,SVA(SVNN 实现),SVA,-31.008,-34.01,3.625,1.0,1.0,0.9922,True,330.16
+strong_weak,range,rect,矩形窗(原输入),输入,-13.261,-9.681,3.625,1.0,0.999705,1.0,True,0.0
+strong_weak,range,sva,SVA(经典),SVA,-31.127,-34.148,3.625,1.0,0.999705,1.0,True,193.62
+strong_weak,range,hamming,Hamming,固定窗,-42.662,-34.383,5.25,1.4483,0.293202,0.2933,True,75.0
+strong_weak,range,hann,Hann,固定窗,-31.468,-32.884,5.875,1.6207,0.251627,0.2517,True,76.63
+strong_weak,range,blackman,Blackman,固定窗,-58.109,-57.163,6.625,1.8276,0.178394,0.1784,True,70.4
+strong_weak,range,sva_split,SVA(SVNN 实现),SVA,-31.008,-34.01,3.625,1.0,0.995792,0.9961,True,280.05
+strong_weak,azimuth,rect,矩形窗(原输入),输入,-13.224,-9.978,3.629,1.0,0.999705,1.0,True,0.0
+strong_weak,azimuth,sva,SVA(经典),SVA,-28.761,-27.759,3.619,0.9973,0.99981,1.0001,True,193.62
+strong_weak,azimuth,hamming,Hamming,固定窗,-42.693,-34.591,5.387,1.4843,0.29322,0.2933,True,75.0
+strong_weak,azimuth,hann,Hann,固定窗,-31.557,-35.33,5.97,1.6451,0.251666,0.2517,True,76.63
+strong_weak,azimuth,blackman,Blackman,固定窗,-58.176,-58.396,6.803,1.8745,0.178429,0.1785,True,70.4
+strong_weak,azimuth,sva_split,SVA(SVNN 实现),SVA,-28.563,-28.411,3.619,0.9973,0.995899,0.9962,True,280.05
+multipoint,range,rect,矩形窗(原输入),输入,-13.25,-9.68,3.624,1.0,1.007836,1.0,True,0.0
+multipoint,range,sva,SVA(经典),SVA,-31.125,-34.114,3.624,1.0,1.007836,1.0,True,202.13
+multipoint,range,hamming,Hamming,固定窗,-42.506,-34.377,5.25,1.4487,0.291938,0.2897,True,64.64
+multipoint,range,hann,Hann,固定窗,-31.468,-32.884,5.875,1.6212,0.25,0.2481,True,69.21
+multipoint,range,blackman,Blackman,固定窗,-58.109,-57.163,6.625,1.8281,0.1764,0.175,True,62.86
+multipoint,range,sva_split,SVA(SVNN 实现),SVA,-31.006,-34.01,3.625,1.0003,1.0,0.9922,True,269.75
+multipoint,azimuth,rect,矩形窗(原输入),输入,-13.259,-9.679,3.625,1.0,1.007836,1.0,True,0.0
+multipoint,azimuth,sva,SVA(经典),SVA,-31.125,-34.088,3.625,1.0,1.007836,1.0,True,202.13
+multipoint,azimuth,hamming,Hamming,固定窗,-42.632,-34.378,5.25,1.4485,0.291938,0.2897,True,64.64
+multipoint,azimuth,hann,Hann,固定窗,-31.468,-32.884,5.875,1.6209,0.25,0.2481,True,69.21
+multipoint,azimuth,blackman,Blackman,固定窗,-38.837,-38.777,6.625,1.8278,0.1764,0.175,True,62.86
+multipoint,azimuth,sva_split,SVA(SVNN 实现),SVA,-31.006,-34.01,3.625,1.0001,1.0,0.9922,True,269.75

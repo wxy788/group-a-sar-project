@@ -35,6 +35,19 @@ results/figures/*
 results/metrics/*
 !results/figures/.gitkeep
 !results/metrics/.gitkeep
+
+# ---- 例外：旁瓣抑制 V0.1 验收交付物 ----
+# 任务明确要求随版本交付的结果图与对照表，体量小且可由
+# `python src/sidelobe/run_v01.py` 一键再生；其余本机中间产物仍忽略。
+!results/figures/sidelobe_v01_overview.png
+!results/figures/sidelobe_v01_profiles.png
+!results/figures/sidelobe_v01_equal_width.png
+!results/figures/sidelobe_v01_scenarios.png
+!results/figures/sidelobe_v01_real_slc.png
+!results/metrics/sidelobe_v01_metrics.csv
+!results/metrics/sidelobe_v01_equal_width.csv
+!results/metrics/sidelobe_v01_comparison.md
+!results/metrics/sidelobe_v01_report.json
 *.log
 
 # ---- 编辑器/系统 ----

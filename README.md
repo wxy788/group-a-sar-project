@@ -41,9 +41,10 @@ SAR-Project/
 │   │   ├── read_slc.py       #   【本项目封装】Level-1 SLC 复数分块读取+定标+ROI
 │   │   └── sentinel_l0_toolkit/  # 助教提供的解码/成像工具包（.venv 仍在 data/raw/Sentinel-L0条带）
 │   ├── autofocus/            # MATLAB 传统基线（散焦注入/最小熵/PGA）+ 后续 Python 自聚焦网络
-│   │   ├── week3_autofocus.m #   【第3周交付】散焦注入+MEAF+PGA+指标+网络训练样本生成
+│   │   ├── week3_autofocus.m #   【第3周交付】散焦注入+MEAF+PGA+指标（训练样本已迁至 scripts/）
 │   │   └── run_autofocus_engine.py  # 连共享 GUI MATLAB 会话运行（绕过 License -5201）
-│   ├── sidelobe/             # Python/PyTorch: 旁瓣抑制网络
+│   ├── sidelobe/             # Python/NumPy: 经典 SVA + 同尺度对照（V0.1）+ 后续 SVNN 网络
+│   │   └── README.md         #   【V0.1 权威说明】算法口径、运行方式、与 SVNN 的对照接口
 │   └── gui/                  # Streamlit 界面 + MATLAB Engine 调用
 ├── envs/                     # Python 虚拟环境（.venv 已忽略；此目录见 .gitignore）
 │   └── pafnet/               #   PAFnet 自聚焦环境（Python 3.11）
@@ -86,8 +87,12 @@ SAR-Project/
 > **第 3 周（算法 V0.1）已完成**：
 > - 成像与数据 → `src/imaging/week3_imaging.m`（RD 成像 + 点目标 PSF 基线），
 >   说明见 [src/imaging/README.md](src/imaging/README.md)
-> - 自聚焦 → `src/autofocus/week3_autofocus.m`（散焦注入 + 最小熵 + PGA + 指标 + 训练样本），
+> - 自聚焦 → `src/autofocus/week3_autofocus.m`（散焦注入 + 最小熵 + PGA + 指标；
+>   网络样本由 `scripts/make_af_samples.py` 生成，真实景仅 test），
 >   任务与验收记录见 [docs/plan-autofocus-20261107.md](docs/plan-autofocus-20261107.md)
+> - 旁瓣抑制 → `src/sidelobe/`（经典 SVA 空变加权 + 固定窗同尺度 Pareto 对照 + 指标/图/表/报告），
+>   说明见 [src/sidelobe/README.md](src/sidelobe/README.md)，
+>   任务与验收记录见 [docs/plan-sidelobe-20261108.md](docs/plan-sidelobe-20261108.md)
 
 ## 7. 验收要点
 
