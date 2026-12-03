@@ -50,6 +50,25 @@ results/metrics/*
 !results/metrics/sidelobe_v01_report.json
 # MATLAB 实跑核对结果（sva_selftest.m 生成后可随版本入库）
 !results/metrics/sidelobe_matlab_crosscheck.json
+
+# ---- 例外：第3周周报引用图（docs/weekly-reports/A组_第3周周报.md）----
+# 周报以图为主，需随版本交付才不会出现断图；共 15 张 / ~4.2 MB，
+# 均可由 week3_imaging.m / week3_autofocus.m / make_e8_figure.m 一键再生。
+!results/figures/echo_raw_amplitude.png
+!results/figures/range_compression_check.png
+!results/figures/real_focused_amplitude.png
+!results/figures/real_focused_complex.png
+!results/figures/real_focused_profiles.png
+!results/figures/sim_single_overview.png
+!results/figures/sim_single_profile.png
+!results/figures/sim_multi_overview.png
+!results/figures/sim_multi_profile_513_701.png
+!results/figures/autofocus_case_quad.png
+!results/figures/autofocus_case_multitone.png
+!results/figures/autofocus_case_sin.png
+!results/figures/autofocus_case_E8.png
+!results/figures/autofocus_summary.png
+!results/figures/autofocus_entropy_curves.png
 *.log
 
 # ---- 编辑器/系统 ----
