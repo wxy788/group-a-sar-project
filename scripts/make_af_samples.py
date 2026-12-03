@@ -42,6 +42,9 @@ from pathlib import Path
 import h5py
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fix_af_real_samples import check_file, normalize_dir  # noqa: E402  同目录脚本
+
 ROOT = Path(__file__).resolve().parent.parent
 SIM_MAT = ROOT / "data" / "processed" / "simulation" / "sim_multi.mat"
 SAMP_DIR = ROOT / "data" / "processed" / "autofocus" / "samples"
@@ -157,8 +160,10 @@ def write_mat73(path, ref, defocus, phi):
 
     方向约定：这里【不做转置】，h5py/scipy 读回即为 (Nr=距离, Na=方位)，
     与 Python 训练侧一致（误差 phi 加在 axis=1 方位上）。
-    注意历史 24 对由 MATLAB 写出，h5py 读回为转置版 —— 它们只在 test 做定性评估，
-    不混进训练，故不影响训练轴语义；用 MATLAB load 新样本时同样会看到转置，纯查看无碍。
+    历史 24 对真实景样本（MATLAB v7.3 写出，h5py 读回原本是转置版）已于
+    2026-12-03 由 fix_af_real_samples.py 就地重写为同一朝向，全部 120 对现在
+    都满足 def = ifft(fft(ref, axis=1) * exp(-1j*phi), axis=1)，可混读评估。
+    （用 MATLAB load 新样本时仍会看到转置，因为 MATLAB 列优先，纯查看无碍。）
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     with h5py.File(path, "w") as f:
@@ -257,6 +262,10 @@ def generate(n_scenes):
         dst = test_dir / src.name
         if not dst.exists():
             shutil.move(str(src), str(dst))
+    # 历史 24 对由 MATLAB v7.3 写出，h5py 读回是转置版（方位落到 axis 0）。
+    # 统一归一化到 axis 1，与仿真样本同构，避免 test 的散焦方向与训练相反。
+    # 幂等：已是正确朝向的文件会被跳过。
+    normalize_dir(test_dir, backup_dir=None, verbose=False)
     real_rows = []
     for p in sorted(test_dir.glob("af_pair_*.mat")):
         r = old.get(p.name, {})
@@ -303,6 +312,16 @@ def check():
             errors.append(f"{r['file']}: 文件缺失 {p}")
         counts[split] = counts.get(split, 0) + 1
 
+    # 朝向一致性：全部样本必须是「方位=axis 1、phi 沿 axis 1」，否则第 4 周混读评估时
+    # test 的散焦方向会与训练相反（历史 24 对曾是 MATLAB 转置版，已归一化）。
+    for r in rows:
+        p = SAMP_DIR / r["relpath"]
+        if not p.exists():
+            continue
+        ok, msg = check_file(p)
+        if not ok:
+            errors.append(f"{r['file']}: 朝向/自洽性不符 {msg}")
+
     print(f"\n[check] train={counts['train']} val={counts['val']} test={counts['test']}")
     if errors:
         print("[check] FAIL：")
@@ -310,7 +329,7 @@ def check():
             print("   -", e)
         return 1
     print("[check] PASS：索引与 scene_split.json 一致；train/val 全为仿真样本；"
-          "test 仅含真实景；无跨集泄漏。")
+          "test 仅含真实景；无跨集泄漏；120 对朝向统一（方位=axis 1）且 ref/def/phi 自洽。")
     return 0
 
 

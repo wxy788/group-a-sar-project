@@ -112,6 +112,13 @@ envs/pafnet/Scripts/python.exe  scripts/verify_io_and_split.py --net pafnet # PA
   `samples/test/`，`scene_id=S1A_20250303T140022_072E7E`、`split=test`，
   **只做定性评估，不参与训练**。这修正了此前「24 对用于第 4 周训练」会造成
   场景级泄漏的问题（用户 2026-12-02 选定方案）。
+- **朝向归一（2026-12-03）**：这 24 对由 MATLAB v7.3 写出，h5py 读回是**转置**矩阵
+  （与原始 SLC 窗口比对：转置后相对误差 3.9e-9、不转置 1.4e+00），方位向落到 `axis 0`，
+  与 96 个 Python 仿真样本（方位 = `axis 1`）不一致 —— 混读评估会让 test 的散焦方向与
+  训练相反。已用 `scripts/fix_af_real_samples.py` 就地转回并重写（原文件备份在
+  `data/processed/autofocus/_legacy_matlab_orientation/`）。
+  现在全部 120 对统一满足 `def = ifft(fft(ref, axis=1)·exp(−jφ), axis=1)`，
+  `make_af_samples.py --check` 会把「方位是否在 axis 1」作为硬断言逐文件校验。
 - `week3_autofocus.m` 第 4 节已改为不再生成训练样本、也不改写索引，避免重跑回退。
 
 ### 4.3 指标

@@ -51,6 +51,23 @@ matlab.engine.shareEngine
 
 误差类型：二次（`a2·u²`，对应 Ka 失配）、单频/多频正弦、带限随机（白噪声平滑到指定宽度）、混合。
 
+### 样本朝向约定（读图前必看）
+
+`data/processed/autofocus/samples/` 的 120 对样本统一为 **`(Nr=距离行, Na=方位列)`，相位误差加在 `axis=1`**：
+
+```
+def = ifft( fft(ref, axis=1) * exp(-1j*phi) , axis=1)      # 与 MATLAB 的 apply_phase(ref,-phi) 同构
+```
+
+- 96 对仿真样本由 `scripts/make_af_samples.py` 生成，天然满足该约定。
+- 24 对真实景样本原本由 MATLAB v7.3 写出，**h5py 读回是转置矩阵**（方位落到 `axis=0`），
+  已于 2026-12-03 由 `scripts/fix_af_real_samples.py` 就地转回并重写；
+  原始文件备份在 `data/processed/autofocus/_legacy_matlab_orientation/`。
+- 校验：`python scripts/make_af_samples.py --check` 会逐文件断言「相位轴 = `axis 1`」
+  且 `ref/def/phi` 自洽（复算相对误差 < 1e-4）。两者不一致时**不要**混入同一 dataloader
+  —— 会让验证集的散焦方向与训练相反，指标被系统性低估。
+- 用 MATLAB 直接 `load` 新样本文件仍会看到转置（MATLAB 列优先），纯查看无碍。
+
 ## 两条传统基线
 
 | | 最小熵自聚焦 MEAF | PGA 相位梯度自聚焦 |

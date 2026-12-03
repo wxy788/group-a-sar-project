@@ -84,3 +84,16 @@
 2. 样本按**窗口编号**划 train/val/test（同一底图不同退化不得跨集），比例 70/15/15。
 3. 三列对比表（未补偿 / 最小熵 / 网络）+ 独立测试集，配置冻结后统一评估。
 4. 补真实 SM SLC 适配实验（无真值时分析图像变化与失败案例）。
+
+## 七、修订记录
+
+- **2026-12-02**：训练样本改为**纯仿真**（`scripts/make_af_samples.py`，12 个独立场景 →
+  96 对 train 80 / val 16），真实景 24 对锁进 `samples/test/` 只做定性验证，避免场景级泄漏；
+  `week3_autofocus.m` 第 4 节随之停用样本生成。详见 `docs/data-pipeline.md` §4.1–4.2。
+- **2026-12-03**：修正这 24 对真实景样本的**朝向**。它们由 MATLAB v7.3 写出，h5py 读回是转置矩阵
+  （与原始 SLC 窗口比对：转置后相对误差 3.9e-9、不转置 1.4e+00），导致方位向落到 `axis 0`，
+  与 96 个仿真样本（方位 = `axis 1`）不一致。用 `scripts/fix_af_real_samples.py` 就地转回并重写，
+  原文件备份于 `data/processed/autofocus/_legacy_matlab_orientation/`。
+  现在 120 对统一满足 `def = ifft(fft(ref,axis=1)·exp(−jφ), axis=1)`，
+  `make_af_samples.py --check` 已把该不变量作为硬断言，消除第 4 周混读评估时
+  「验证集散焦方向与训练相反」的隐患。
