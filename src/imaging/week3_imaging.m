@@ -772,7 +772,8 @@ function write_metrics_csv(path, rows)
         'a_width_3db','a_width_exp','r_width_dev%','a_width_dev%');
     for k = 1:numel(rows)
         r = rows{k};
-        fprintf(fid, '%s,%s,%.0f,%.0f,%.0f,%.0f,%.2f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.2f,%.2f\n', ...
+        % target 值（如 (201,301)）含逗号，必须加引号，否则标准 CSV 解析器会列错位。
+        fprintf(fid, '%s,"%s",%.0f,%.0f,%.0f,%.0f,%.2f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.2f,%.2f\n', ...
             r{1:17});
     end
     fclose(fid);
